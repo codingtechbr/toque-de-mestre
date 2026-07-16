@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Admin — Toque de Mestre</title>
+  <link rel="stylesheet" href="css/main.css"/>
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100svh; padding:20px; }
+    .login-wrap { width:100%; max-width:380px; }
+    .login-card {
+      background:var(--bg2); border:1px solid var(--border);
+      border-radius:var(--r2); padding:36px 28px;
+    }
+    .login-top { text-align:center; margin-bottom:28px; }
+    .login-top img { width:72px; margin:0 auto 12px; display:block; }
+    .login-title { font-family:var(--font-h); font-size:18px; font-weight:900; margin-bottom:4px; }
+    .login-sub { font-size:12px; color:var(--c3); letter-spacing:0.08em; text-transform:uppercase; }
+    .login-sep { height:1px; background:var(--border); margin:20px 0; }
+    .form-group { margin-bottom:14px; }
+    .pass-wrap { position:relative; }
+    .pass-wrap .form-control { padding-right:44px; }
+    .btn-eye {
+      position:absolute; right:12px; top:50%; transform:translateY(-50%);
+      background:none; border:none; cursor:pointer; font-size:16px; color:var(--c3);
+      transition:color 0.2s;
+    }
+    .btn-eye:hover { color:var(--c1); }
+    .err-msg {
+      background:var(--err-bg); border:1px solid rgba(255,59,92,0.3);
+      border-radius:var(--r); padding:10px 14px;
+      color:var(--err); font-size:13px; margin-bottom:14px;
+    }
+    .login-footer { text-align:center; margin-top:20px; font-size:12px; color:var(--c3); }
+    .login-footer a { color:var(--blue); text-decoration:none; }
+  </style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loading-logo">
+    <img src="logo-mestr.png" alt="Logo"/>
+    Toque de Mestre
+  </div>
+  <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+</div>
+
+<div id="toast-container"></div>
+
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-top">
+      <img src="logo-mestr.png" alt="Logo"/>
+      <div class="login-title">Painel Administrativo</div>
+      <div class="login-sub">Toque de Mestre</div>
+    </div>
+    <div class="login-sep"></div>
+
+    <form id="form-login" novalidate>
+      <div class="form-group">
+        <label class="form-label">E-mail</label>
+        <input type="email" id="email" class="form-control" placeholder="admin@email.com" required autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Senha</label>
+        <div class="pass-wrap">
+          <input type="password" id="senha" class="form-control" placeholder="••••••••" required autocomplete="current-password"/>
+          <button type="button" class="btn-eye" id="btn-eye">👁</button>
+        </div>
+      </div>
+      <div id="err-msg" class="err-msg hidden"></div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg" id="btn-login">Entrar</button>
+    </form>
+
+    <div class="login-footer">
+      <a href="login-aluno.html">← Área do aluno</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/utils.js"></script>
+<script>
+  auth.onAuthStateChanged(u => { if (u) location.href = 'admin.html'; else hideLoading(); });
+
+  document.getElementById('btn-eye').addEventListener('click', function() {
+    const i = document.getElementById('senha');
+    i.type = i.type === 'password' ? 'text' : 'password';
+    this.textContent = i.type === 'password' ? '👁' : '🙈';
+  });
+
+  document.getElementById('form-login').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const senha = document.getElementById('senha').value;
+    const err   = document.getElementById('err-msg');
+    const btn   = document.getElementById('btn-login');
+    if (!email || !senha) { err.textContent = 'Preencha todos os campos.'; err.classList.remove('hidden'); return; }
+    btn.disabled = true; btn.textContent = 'Entrando...'; err.classList.add('hidden');
+    try {
+      await auth.signInWithEmailAndPassword(email, senha);
+      location.href = 'admin.html';
+    } catch(ex) {
+      const msgs = {
+        'auth/user-not-found':'Usuário não encontrado.',
+        'auth/wrong-password':'Senha incorreta.',
+        'auth/invalid-email':'E-mail inválido.',
+        'auth/too-many-requests':'Muitas tentativas. Aguarde.',
+        'auth/invalid-credential':'E-mail ou senha incorretos.',
+      };
+      err.textContent = msgs[ex.code] || 'Erro ao entrar. Tente novamente.';
+      err.classList.remove('hidden');
+      btn.disabled = false; btn.textContent = 'Entrar';
+    }
+  });
+</script>
+</body>
+</html>

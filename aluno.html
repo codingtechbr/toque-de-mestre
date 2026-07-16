@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Minha Área — Toque de Mestre</title>
+  <link rel="stylesheet" href="css/main.css"/>
+  <style>
+    .top-bar {
+      position:sticky; top:0; z-index:100;
+      background:rgba(10,13,18,0.97); backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--border);
+      padding:0 16px; height:56px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .top-logo { display:flex; align-items:center; gap:9px; }
+    .top-logo img { height:32px; }
+    .top-name { font-family:var(--font-h); font-size:13px; font-weight:800; }
+
+    .page { max-width:520px; margin:0 auto; padding:20px 16px 40px; }
+
+    /* Welcome */
+    .welcome-card {
+      background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);
+      border-radius:var(--r2); padding:22px 20px; margin-bottom:20px;
+      display:flex; align-items:center; gap:14px;
+    }
+    .welcome-av {
+      width:52px; height:52px; border-radius:50%;
+      background:rgba(255,255,255,0.2);
+      display:flex; align-items:center; justify-content:center;
+      font-family:var(--font-h); font-size:20px; font-weight:900; color:#fff;
+      flex-shrink:0;
+    }
+    .welcome-name { font-family:var(--font-h); font-size:17px; font-weight:900; color:#fff; }
+    .welcome-turma { font-size:12px; color:rgba(255,255,255,0.7); margin-top:3px; }
+
+    /* Status card */
+    .status-card {
+      border-radius:var(--r2); padding:20px;
+      margin-bottom:16px;
+      border:1px solid var(--border);
+      background:var(--bg2);
+      position:relative; overflow:hidden;
+    }
+    .status-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    }
+    .status-card.ok::before   { background:var(--ok); }
+    .status-card.warn::before { background:var(--warn); }
+    .status-card.err::before  { background:var(--err); }
+
+    .status-label { font-size:11px; color:var(--c3); letter-spacing:0.1em; text-transform:uppercase; font-family:var(--font-h); margin-bottom:8px; }
+    .status-value { font-family:var(--font-h); font-size:28px; font-weight:900; line-height:1; }
+    .status-info-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px; }
+    .info-lbl { font-size:10px; color:var(--c3); text-transform:uppercase; letter-spacing:0.08em; font-family:var(--font-h); }
+    .info-val { font-size:15px; font-weight:700; margin-top:3px; }
+
+    /* Countdown */
+    .countdown {
+      display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;
+    }
+    .cd-box {
+      background:rgba(26,86,255,0.08);
+      border:1px solid var(--border2);
+      border-radius:var(--r); padding:10px 14px; text-align:center; min-width:64px;
+    }
+    .cd-num { font-family:var(--font-h); font-size:26px; font-weight:900; color:var(--blue); line-height:1; }
+    .cd-lbl { font-size:9px; color:var(--c3); letter-spacing:0.1em; margin-top:3px; }
+
+    /* Seções */
+    .sec-title {
+      font-family:var(--font-h); font-size:14px; font-weight:800;
+      color:var(--c1); margin-bottom:12px; letter-spacing:0.04em;
+      display:flex; align-items:center; gap:7px;
+    }
+
+    /* Upload */
+    .upload-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r2); padding:20px; margin-bottom:16px; }
+    .upload-zone {
+      border:2px dashed var(--border); border-radius:var(--r);
+      padding:28px 16px; text-align:center; cursor:pointer;
+      transition:all 0.2s;
+    }
+    .upload-zone:hover, .upload-zone.over { border-color:var(--blue); background:var(--blue-gl); }
+    .upload-zone-icon { font-size:28px; margin-bottom:8px; }
+    .upload-zone-text { font-size:13px; color:var(--c2); }
+    .upload-zone-sub { font-size:11px; color:var(--c3); margin-top:4px; }
+
+    /* Histórico */
+    .hist-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r2); overflow:hidden; margin-bottom:16px; }
+    .tl-item { display:flex; gap:12px; padding:14px 16px; border-bottom:1px solid rgba(255,255,255,0.04); }
+    .tl-item:last-child { border-bottom:none; }
+    .tl-dot { width:8px; height:8px; border-radius:50%; background:var(--blue); flex-shrink:0; margin-top:5px; }
+    .tl-dot.ok   { background:var(--ok); }
+    .tl-dot.err  { background:var(--err); }
+    .tl-date  { font-size:11px; color:var(--c3); }
+    .tl-desc  { font-size:13px; color:var(--c2); }
+    .tl-valor { font-size:12px; color:var(--ok); font-weight:700; margin-top:2px; }
+
+    /* Alerta */
+    .alerta-venc {
+      background:var(--warn-bg); border:1px solid rgba(245,166,35,0.3);
+      border-radius:var(--r); padding:12px 14px;
+      font-size:13px; color:var(--warn);
+      margin-bottom:14px; display:flex; align-items:center; gap:8px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-logo">
+    <img src="logo-mestr.png" alt="Logo"/>
+    <div class="top-name">Toque de Mestre</div>
+  </div>
+  <button class="btn btn-ghost btn-sm" onclick="logout()">Sair</button>
+</div>
+
+<!-- PAGE -->
+<div class="page">
+
+  <!-- Welcome -->
+  <div class="welcome-card">
+    <div class="welcome-av" id="av-initials">?</div>
+    <div>
+      <div class="welcome-name" id="av-nome">Carregando...</div>
+      <div class="welcome-turma" id="av-turma">—</div>
+    </div>
+  </div>
+
+  <!-- Alerta vencimento próximo -->
+  <div class="alerta-venc hidden" id="alerta-venc">
+    ⚠️ <span id="alerta-texto"></span>
+  </div>
+
+  <!-- Status Card -->
+  <div class="status-card" id="status-card">
+    <div class="status-label">Status da Mensalidade</div>
+    <div id="status-badge">—</div>
+
+    <div class="status-info-grid">
+      <div>
+        <div class="info-lbl">Plano</div>
+        <div class="info-val" id="info-plano">—</div>
+      </div>
+      <div>
+        <div class="info-lbl">Valor</div>
+        <div class="info-val text-ok" id="info-valor">—</div>
+      </div>
+      <div>
+        <div class="info-lbl">Vencimento</div>
+        <div class="info-val" id="info-venc">—</div>
+      </div>
+      <div>
+        <div class="info-lbl">Início</div>
+        <div class="info-val" id="info-inicio">—</div>
+      </div>
+    </div>
+
+    <!-- Countdown -->
+    <div class="countdown" id="countdown-wrap">
+      <div class="cd-box"><div class="cd-num" id="cd-d">—</div><div class="cd-lbl">Dias</div></div>
+      <div class="cd-box"><div class="cd-num" id="cd-h">—</div><div class="cd-lbl">Horas</div></div>
+      <div class="cd-box"><div class="cd-num" id="cd-m">—</div><div class="cd-lbl">Min</div></div>
+      <div class="cd-box"><div class="cd-num" id="cd-s">—</div><div class="cd-lbl">Seg</div></div>
+    </div>
+  </div>
+
+  <!-- Upload Comprovante -->
+  <div class="upload-card">
+    <div class="sec-title">🧾 Enviar Comprovante</div>
+    <div id="comp-status" style="font-size:13px;color:var(--c2);margin-bottom:12px"></div>
+    <div id="comp-preview" style="margin-bottom:12px"></div>
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+      <div class="upload-zone-icon">📤</div>
+      <div class="upload-zone-text">Toque para selecionar comprovante</div>
+      <div class="upload-zone-sub">JPG, PNG ou PDF · máx. 10MB</div>
+    </div>
+    <input type="file" id="file-input" class="hidden" accept="image/*,application/pdf" onchange="previewArquivo(this)"/>
+    <button class="btn btn-primary btn-block mt-2" onclick="enviarComprovante()">📤 Enviar Comprovante</button>
+  </div>
+
+  <!-- Histórico -->
+  <div class="sec-title" style="margin-top:8px">📋 Histórico</div>
+  <div class="hist-card" id="historico-lista">
+    <div class="tl-item"><div class="tl-dot"></div><div><div class="tl-desc text-c3">Carregando...</div></div></div>
+  </div>
+
+  <!-- WhatsApp -->
+  <a href="https://wa.me/5575998724333?text=Olá!%20Sou%20aluno%20da%20Toque%20de%20Mestre%20e%20preciso%20de%20ajuda."
+     target="_blank"
+     style="display:flex;align-items:center;justify-content:center;gap:10px;background:#25D366;color:#fff;padding:14px;border-radius:var(--r);font-family:var(--font-h);font-size:14px;font-weight:800;text-decoration:none;margin-top:4px">
+    📲 Falar com a escola
+  </a>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/utils.js"></script>
+<script>
+  // Proteção de rota
+  const sess = sessionStorage.getItem('alunoLogado');
+  if (!sess) { location.href = 'login-aluno.html'; }
+
+  let aluno = JSON.parse(sess || '{}');
+  let pgtoId = null;
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    if (!aluno.id) { location.href = 'login-aluno.html'; return; }
+    try {
+      const doc = await db.collection(COLECOES.ALUNOS).doc(aluno.id).get();
+      if (!doc.exists) { logout(); return; }
+      aluno = { id: doc.id, ...doc.data() };
+      sessionStorage.setItem('alunoLogado', JSON.stringify(aluno));
+      renderAluno(aluno);
+      await carregarPagamento();
+      carregarHistorico();
+    } catch(e) { showToast('Erro ao carregar dados.', 'error'); }
+  });
+
+  function renderAluno(a) {
+    document.getElementById('av-initials').textContent = getInitials(a.nome);
+    document.getElementById('av-nome').textContent     = a.nome || '';
+    document.getElementById('av-turma').textContent    = a.turma ? `Turma: ${a.turma}` : 'Escola de Vôlei';
+    document.getElementById('info-plano').textContent  = PLANOS[a.plano]?.label || a.plano || '—';
+    document.getElementById('info-valor').textContent  = formatMoney(a.valor);
+    document.getElementById('info-inicio').textContent = a.inicio ? new Date(a.inicio+'T00:00:00').toLocaleDateString('pt-BR') : '—';
+
+    if (a.vencimento) {
+      const venc = a.vencimento.toDate ? a.vencimento.toDate() : new Date(a.vencimento);
+      document.getElementById('info-venc').textContent = venc.toLocaleDateString('pt-BR');
+
+      const dias = diasParaVencer(a.vencimento);
+      const card = document.getElementById('status-card');
+
+      if (a.statusPgto === 'Aguardando') {
+        document.getElementById('status-badge').innerHTML = '<span class="badge badge-warning">⏳ Aguardando Confirmação</span>';
+        card.className = 'status-card warn';
+      } else if (dias < 0) {
+        document.getElementById('status-badge').innerHTML = '<span class="badge badge-danger">Vencido</span>';
+        card.className = 'status-card err';
+        const al = document.getElementById('alerta-venc');
+        document.getElementById('alerta-texto').textContent = `Mensalidade vencida há ${Math.abs(dias)} dias.`;
+        al.classList.remove('hidden');
+      } else if (dias <= 7) {
+        document.getElementById('status-badge').innerHTML = '<span class="badge badge-warning">Vence em breve</span>';
+        card.className = 'status-card warn';
+        const al = document.getElementById('alerta-venc');
+        document.getElementById('alerta-texto').textContent = `Sua mensalidade vence em ${dias} dia(s).`;
+        al.classList.remove('hidden');
+      } else {
+        document.getElementById('status-badge').innerHTML = '<span class="badge badge-success">Em dia</span>';
+        card.className = 'status-card ok';
+      }
+
+      iniciarCountdown(venc);
+    }
+  }
+
+  async function carregarPagamento() {
+    try {
+      const snap = await db.collection(COLECOES.PAGAMENTOS)
+        .where('alunoId','==',aluno.id).orderBy('criadoEm','desc').limit(1).get();
+      if (snap.empty) return;
+      const pgto = { id: snap.docs[0].id, ...snap.docs[0].data() };
+      pgtoId = pgto.id;
+      const compStatus = document.getElementById('comp-status');
+      if (pgto.comprovanteUrl) {
+        compStatus.innerHTML = `✅ Comprovante enviado — Status: <strong>${pgto.status}</strong>`;
+        document.getElementById('comp-preview').innerHTML =
+          `<img src="${pgto.comprovanteUrl}" style="max-width:100%;border-radius:var(--r);max-height:180px;object-fit:cover"
+            onerror="this.outerHTML='<a href=\\'${pgto.comprovanteUrl}\\' target=\\'_blank\\' class=\\'btn btn-ghost btn-sm\\'>📄 Ver arquivo</a>'"/>`;
+      } else {
+        compStatus.textContent = 'Nenhum comprovante enviado ainda.';
+      }
+    } catch(e) {}
+  }
+
+  function iniciarCountdown(venc) {
+    function tick() {
+      const diff = venc - new Date();
+      if (diff <= 0) {
+        ['cd-d','cd-h','cd-m','cd-s'].forEach(id => document.getElementById(id).textContent = '0');
+        return;
+      }
+      document.getElementById('cd-d').textContent = Math.floor(diff/86400000);
+      document.getElementById('cd-h').textContent = String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');
+      document.getElementById('cd-m').textContent = String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+      document.getElementById('cd-s').textContent = String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+    }
+    tick(); setInterval(tick, 1000);
+  }
+
+  async function carregarHistorico() {
+    const lista = document.getElementById('historico-lista');
+    try {
+      const snap = await db.collection(COLECOES.HISTORICO)
+        .where('alunoId','==',aluno.id).orderBy('data','desc').limit(15).get();
+      if (snap.empty) {
+        lista.innerHTML = '<div class="tl-item"><div class="tl-desc text-c3" style="padding:4px 0">Nenhum histórico ainda.</div></div>';
+        return;
+      }
+      lista.innerHTML = snap.docs.map(d => {
+        const h = d.data();
+        const cls = h.tipo==='Pagamento'?'ok':h.tipo==='Excluído'?'err':'';
+        return `<div class="tl-item">
+          <div class="tl-dot ${cls}"></div>
+          <div>
+            <div class="tl-date">${formatDate(h.data)} · <strong>${sanitize(h.tipo)}</strong></div>
+            <div class="tl-desc">${sanitize(h.descricao)}</div>
+            ${h.valor?`<div class="tl-valor">${formatMoney(h.valor)}</div>`:''}
+          </div>
+        </div>`;
+      }).join('');
+    } catch(e) {
+      lista.innerHTML = '<div class="tl-item"><div class="tl-desc text-c3">Histórico indisponível.</div></div>';
+    }
+  }
+
+  function previewArquivo(input) {
+    const file = input.files[0]; if (!file) return;
+    const prev = document.getElementById('comp-preview');
+    if (file.type.startsWith('image/')) {
+      const r = new FileReader();
+      r.onload = e => prev.innerHTML = `<img src="${e.target.result}" style="max-width:100%;border-radius:var(--r);max-height:180px;object-fit:cover;margin-bottom:8px"/>`;
+      r.readAsDataURL(file);
+    } else {
+      prev.innerHTML = `<div class="badge badge-info" style="margin-bottom:8px">📄 ${file.name}</div>`;
+    }
+  }
+
+  async function enviarComprovante() {
+    const file = document.getElementById('file-input').files[0];
+    if (!file) { showToast('Selecione um arquivo.', 'warning'); return; }
+    if (!pgtoId) { showToast('Nenhum pagamento em aberto.', 'warning'); return; }
+    showToast('Enviando...', 'info');
+    try {
+      const ref = storage.ref(`comprovantes/${aluno.id}/${Date.now()}_${file.name}`);
+      await ref.put(file);
+      const url = await ref.getDownloadURL();
+      await db.collection(COLECOES.PAGAMENTOS).doc(pgtoId).update({
+        comprovanteUrl: url, status: 'Pendente',
+        comprovanteEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      await db.collection(COLECOES.NOTIFICACOES).add({
+        titulo:  '🧾 Comprovante enviado',
+        mensagem: `${aluno.nome} enviou comprovante de pagamento.`,
+        tipo:'info', lida:false,
+        criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      document.getElementById('comp-status').innerHTML = '✅ Comprovante enviado! Aguarde confirmação.';
+      showToast('Comprovante enviado com sucesso!', 'success');
+    } catch(e) { showToast('Erro no envio: '+e.message, 'error'); }
+  }
+
+  function logout() {
+    sessionStorage.removeItem('alunoLogado');
+    location.href = 'login-aluno.html';
+  }
+</script>
+</body>
+</html>

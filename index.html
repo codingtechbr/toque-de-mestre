@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Toque de Mestre — Escola de Vôlei</title>
+  <link rel="stylesheet" href="css/main.css"/>
+  <style>
+    /* ── NAV ── */
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:800;
+      height:60px; display:flex; align-items:center; justify-content:space-between;
+      padding:0 18px;
+      background:rgba(10,13,18,0.95);
+      border-bottom:1px solid var(--border);
+      backdrop-filter:blur(12px);
+    }
+    .nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .nav-logo img { height:36px; width:36px; object-fit:contain; }
+    .nav-logo-text {
+      font-family:var(--font-h); font-size:15px; font-weight:900;
+      color:var(--c1); letter-spacing:0.04em; line-height:1.1;
+    }
+    .nav-logo-sub { font-size:9px; color:var(--blue); letter-spacing:0.15em; text-transform:uppercase; }
+    .nav-cta { padding:9px 18px; font-size:12px; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height:100svh;
+      padding-top:60px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center;
+      padding-left:20px; padding-right:20px; padding-bottom:40px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(26,86,255,0.15) 0%, transparent 65%),
+        var(--bg);
+      position:relative; overflow:hidden;
+    }
+    .hero-logo { width:130px; margin:0 auto 20px; display:block; }
+    .hero-tag {
+      display:inline-flex; align-items:center; gap:7px;
+      background:rgba(26,86,255,0.12);
+      border:1px solid var(--border2);
+      border-radius:100px; padding:5px 14px;
+      font-family:var(--font-h); font-size:11px; font-weight:700;
+      color:var(--blue); letter-spacing:0.1em; text-transform:uppercase;
+      margin-bottom:18px;
+    }
+    .hero-dot { width:6px; height:6px; border-radius:50%; background:var(--blue); animation:blink 1.4s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    .hero h1 {
+      font-size:clamp(32px,8vw,52px);
+      font-weight:900; line-height:1.1;
+      margin-bottom:14px; letter-spacing:-0.01em;
+    }
+    .hero h1 span { color:var(--blue); display:block; }
+    .hero-desc {
+      font-size:15px; line-height:1.7; color:var(--c2);
+      max-width:380px; margin:0 auto 28px;
+    }
+    .hero-btns { display:flex; flex-direction:column; gap:12px; width:100%; max-width:320px; }
+
+    .hero-stats {
+      display:flex; gap:28px; justify-content:center;
+      margin-top:36px; flex-wrap:wrap;
+    }
+    .hstat-num {
+      font-family:var(--font-h); font-size:28px; font-weight:900; color:var(--blue); line-height:1;
+    }
+    .hstat-lbl { font-size:11px; color:var(--c3); margin-top:3px; letter-spacing:0.05em; }
+
+    /* ── SECTIONS ── */
+    .section { padding:60px 20px; }
+    .section-alt { background:var(--bg2); }
+
+    .sec-tag {
+      display:inline-flex; align-items:center; gap:8px;
+      font-family:var(--font-h); font-size:10px; font-weight:700;
+      letter-spacing:0.2em; text-transform:uppercase; color:var(--blue);
+      margin-bottom:10px;
+    }
+    .sec-tag::before { content:''; width:20px; height:2px; background:var(--blue); border-radius:1px; }
+    .sec-title { font-size:clamp(24px,6vw,34px); margin-bottom:10px; }
+    .sec-desc { font-size:14px; color:var(--c2); line-height:1.7; max-width:460px; }
+
+    /* ── MODALIDADES ── */
+    .mod-grid {
+      display:grid; grid-template-columns:1fr; gap:1px;
+      background:var(--border);
+      border:1px solid var(--border);
+      border-radius:var(--r2); overflow:hidden;
+      margin-top:36px;
+    }
+    .mod-item {
+      background:var(--bg2);
+      padding:22px 20px;
+      display:flex; align-items:flex-start; gap:16px;
+      transition:background 0.2s;
+    }
+    .mod-item:hover { background:var(--bg3); }
+    .mod-num {
+      font-family:var(--font-h); font-size:11px; font-weight:800;
+      color:var(--blue); min-width:28px; margin-top:2px;
+    }
+    .mod-name {
+      font-family:var(--font-h); font-size:16px; font-weight:800;
+      margin-bottom:5px;
+    }
+    .mod-desc { font-size:13px; color:var(--c2); line-height:1.65; }
+    .mod-age {
+      display:inline-block; margin-top:8px;
+      font-family:var(--font-h); font-size:10px; font-weight:700;
+      letter-spacing:0.1em; text-transform:uppercase;
+      color:var(--blue); background:var(--blue-gl);
+      border:1px solid var(--border2); border-radius:100px;
+      padding:3px 10px;
+    }
+
+    /* ── PLANOS ── */
+    .planos-grid {
+      display:flex; flex-direction:column; gap:14px;
+      margin-top:36px;
+    }
+    .plano-card {
+      background:var(--bg2);
+      border:1px solid var(--border);
+      border-radius:var(--r2); padding:24px 20px;
+      position:relative; transition:border-color 0.2s;
+    }
+    .plano-card.destaque {
+      border-color:var(--blue);
+      background:rgba(26,86,255,0.06);
+    }
+    .plano-badge {
+      position:absolute; top:-1px; left:20px;
+      background:var(--blue); color:#fff;
+      font-family:var(--font-h); font-size:9px; font-weight:800;
+      letter-spacing:0.15em; text-transform:uppercase;
+      padding:4px 12px; border-radius:0 0 6px 6px;
+    }
+    .plano-nome {
+      font-family:var(--font-h); font-size:11px; font-weight:800;
+      letter-spacing:0.15em; text-transform:uppercase;
+      color:var(--blue); margin-bottom:14px;
+    }
+    .plano-price { display:flex; align-items:baseline; gap:3px; margin-bottom:6px; }
+    .price-rs { font-size:16px; color:var(--c2); margin-bottom:3px; }
+    .price-val {
+      font-family:var(--font-h); font-size:52px; font-weight:900;
+      color:var(--c1); line-height:1;
+    }
+    .price-cents { font-size:20px; font-weight:700; color:var(--c2); margin-bottom:3px; }
+    .plano-period { font-size:12px; color:var(--c3); margin-bottom:6px; }
+    .plano-eco { font-size:12px; font-weight:600; color:var(--ok); margin-bottom:18px; }
+    .plano-sep { height:1px; background:var(--border); margin-bottom:18px; }
+    .plano-features { list-style:none; display:flex; flex-direction:column; gap:9px; margin-bottom:22px; }
+    .plano-features li {
+      font-size:13px; color:var(--c2);
+      display:flex; align-items:flex-start; gap:8px; line-height:1.5;
+    }
+    .plano-features li::before { content:'✓'; color:var(--ok); font-size:12px; font-weight:900; flex-shrink:0; margin-top:1px; }
+
+    /* ── HORÁRIOS ── */
+    .horarios-list { display:flex; flex-direction:column; gap:10px; margin-top:28px; }
+    .dia-block {
+      background:var(--bg2); border:1px solid var(--border);
+      border-radius:var(--r); overflow:hidden;
+    }
+    .dia-head {
+      padding:12px 16px;
+      background:rgba(26,86,255,0.08);
+      border-bottom:1px solid var(--border);
+      font-family:var(--font-h); font-size:12px; font-weight:800;
+      color:var(--blue); letter-spacing:0.1em; text-transform:uppercase;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .dia-toggle { cursor:pointer; font-size:16px; color:var(--c3); user-select:none; }
+    .dia-slots { padding:4px 0; display:none; }
+    .dia-slots.open { display:block; }
+    .slot-row {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:10px 16px;
+      border-bottom:1px solid rgba(255,255,255,0.03);
+      font-size:13px;
+    }
+    .slot-row:last-child { border-bottom:none; }
+    .slot-time { font-family:var(--font-h); font-weight:700; color:var(--c1); }
+    .slot-mod  { color:var(--c2); }
+    .slot-cat  {
+      font-size:9px; font-weight:800; letter-spacing:0.1em;
+      text-transform:uppercase; padding:3px 8px; border-radius:100px;
+    }
+    .cat-inf { background:rgba(26,86,255,0.12); color:var(--blue); }
+    .cat-juv { background:rgba(0,201,122,0.1);  color:var(--ok); }
+    .cat-adu { background:rgba(255,255,255,0.05); color:var(--c3); }
+
+    /* ── DIFERENCIAIS ── */
+    .diff-grid {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:12px; margin-top:32px;
+    }
+    .diff-item {
+      background:var(--bg2); border:1px solid var(--border);
+      border-radius:var(--r2); padding:20px 16px;
+      transition:border-color 0.2s;
+    }
+    .diff-item:hover { border-color:var(--border2); }
+    .diff-icon { font-size:26px; margin-bottom:10px; }
+    .diff-title {
+      font-family:var(--font-h); font-size:13px; font-weight:800;
+      margin-bottom:7px; line-height:1.3;
+    }
+    .diff-desc { font-size:12px; color:var(--c2); line-height:1.65; }
+
+    /* ── CTA BAND ── */
+    .cta-band {
+      background:var(--blue);
+      padding:48px 20px; text-align:center;
+    }
+    .cta-band h2 {
+      font-size:clamp(24px,6vw,32px); font-weight:900;
+      color:#fff; margin-bottom:10px;
+    }
+    .cta-band p { font-size:14px; color:rgba(255,255,255,0.75); margin-bottom:24px; }
+    .btn-white { background:#fff; color:var(--blue); font-weight:800; }
+    .btn-white:hover { background:#e8f0ff; }
+    .btn-woutline {
+      background:transparent; border:2px solid rgba(255,255,255,0.4);
+      color:#fff; margin-top:10px;
+    }
+    .btn-woutline:hover { border-color:#fff; background:rgba(255,255,255,0.1); }
+    .cta-note { font-size:11px; color:rgba(255,255,255,0.5); margin-top:14px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background:#060810;
+      border-top:1px solid var(--border);
+      padding:36px 20px 28px;
+      text-align:center;
+    }
+    .footer-logo { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:14px; }
+    .footer-logo img { height:38px; }
+    .footer-brand-name { font-family:var(--font-h); font-size:16px; font-weight:900; color:var(--c1); }
+    footer p { font-size:12px; color:var(--c3); line-height:1.7; }
+    .footer-links { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin:16px 0; }
+    .footer-links a { font-size:12px; color:var(--c3); text-decoration:none; transition:color 0.2s; }
+    .footer-links a:hover { color:var(--blue); }
+    .footer-copy { font-size:11px; color:var(--c3); margin-top:16px; padding-top:16px; border-top:1px solid var(--border); }
+
+    /* ── MODAL INSCRIÇÃO ── */
+    .modal-inscricao { max-width:480px; }
+    .modal-inscricao .form-group { margin-bottom:14px; }
+
+    .success-box { text-align:center; padding:8px 0; }
+    .success-icon { font-size:52px; margin-bottom:16px; }
+    .success-title {
+      font-family:var(--font-h); font-size:20px; font-weight:900;
+      color:var(--ok); margin-bottom:8px;
+    }
+    .success-desc { font-size:14px; color:var(--c2); line-height:1.7; margin-bottom:24px; }
+    .wapp-btn {
+      display:inline-flex; align-items:center; gap:10px;
+      background:#25D366; color:#fff;
+      padding:14px 24px; border-radius:var(--r);
+      font-family:var(--font-h); font-size:14px; font-weight:800;
+      text-decoration:none; transition:opacity 0.2s;
+      width:100%; justify-content:center;
+    }
+    .wapp-btn:hover { opacity:0.9; }
+    .wapp-icon { font-size:20px; }
+
+    /* Tabs horário */
+    .cat-legend { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+    .cat-legend span { font-size:11px; font-weight:700; letter-spacing:0.08em; }
+  </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <img src="logo-mestr.png" alt="Toque de Mestre" />
+    <div>
+      <div class="nav-logo-text">Toque de Mestre</div>
+      <div class="nav-logo-sub">Escola de Vôlei</div>
+    </div>
+  </a>
+  <button class="btn btn-primary nav-cta" onclick="abrirModal()">Inscrever-se</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <img src="logo-mestr.png"Toque de Mestre" class="hero-logo" />
+  <div class="hero-tag"><span class="hero-dot"></span>Matrículas Abertas 2026</div>
+  <h1>Escola de Vôlei<span>Toque de Mestre</span></h1>
+  <p class="hero-desc">
+  Academia de vôlei para homens e mulheres, com treinos focados em aprendizado, condicionamento físico, evolução no esporte e participação em competições e jogos em outras cidades.
+</p>
+  <div class="hero-btns">
+    <button class="btn btn-primary btn-lg" onclick="abrirModal()"> Quero me Inscrever</button>
+    <a href="https://wa.me/5575998724333?text=Olá!%20Quero%20saber%20mais%20sobre%20a%20Escola%20Toque%20de%20Mestre"
+       target="_blank" class="btn btn-outline btn-lg">📲 Falar no WhatsApp</a>
+  </div>
+ 
+</section>
+
+<!-- VÔLEI -->
+<section class="section section-alt" id="modalidades">
+  <div class="sec-tag">Treinamentos</div>
+  <h2 class="sec-title">Turmas de Vôlei</h2>
+  <p class="sec-desc">
+    Aulas de vôlei para homens e mulheres, com treinos voltados para aprendizado, evolução técnica e desenvolvimento físico.
+  </p>
+
+  <div class="mod-grid reveal">
+    
+    <div class="mod-item">
+      <div class="mod-num">01</div>
+      <div>
+        <div class="mod-name">Crianças e Adolescentes</div>
+        <p class="mod-desc">
+          Treinamentos para crianças acima de 10 anos, focando nos fundamentos do vôlei, coordenação motora, disciplina e trabalho em equipe.
+        </p>
+        <span class="mod-age">Homens e Mulheres • 10+ anos</span>
+      </div>
+    </div>
+
+    <div class="mod-item">
+      <div class="mod-num">02</div>
+      <div>
+        <div class="mod-name">Adultos</div>
+        <p class="mod-desc">
+          Treinos para adultos iniciantes e praticantes, com foco em técnica, condicionamento físico, diversão e partidas amistosas.
+        </p>
+        <span class="mod-age">Homens e Mulheres • 18+ anos</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+<!-- PLANOS -->
+<section class="section" id="planos">
+  <div class="sec-tag">Investimento</div>
+  <h2 class="sec-title">Planos e Valores</h2>
+  <p class="sec-desc">
+    Escolha o plano ideal e venha fazer parte da nossa equipe de vôlei.
+  </p>
+
+  <div class="planos-grid reveal">
+
+    <!-- MENSAL -->
+    <div class="plano-card">
+      <div class="plano-nome">Mensal</div>
+
+      <div class="plano-price">
+        <span class="price-rs">R$</span>
+        <span class="price-val">50</span>
+        <span class="price-cents">,00</span>
+      </div>
+
+      <div class="plano-period">
+        por mês · renovação a cada 30 dias
+      </div>
+
+      <div class="plano-eco">&nbsp;</div>
+
+      <div class="plano-sep"></div>
+
+      <ul class="plano-features">
+        <li>Participação nos treinos</li>
+        <li>Treinos técnicos e físicos</li>
+        <li>Participação em jogos e amistosos</li>
+        <li>Competições em outras cidades</li>
+        <li>Área do aluno online</li>
+      </ul>
+
+      <button class="btn btn-outline btn-block" onclick="abrirModal('mensal')">
+        Começar Agora
+      </button>
+    </div>
+
+    <!-- TRIMESTRAL -->
+    <div class="plano-card destaque">
+      <div class="plano-badge">Mais Escolhido</div>
+
+      <div class="plano-nome" style="margin-top:12px">
+        Trimestral
+      </div>
+
+      <div class="plano-price">
+        <span class="price-rs">R$</span>
+        <span class="price-val">140</span>
+        <span class="price-cents">,00</span>
+      </div>
+
+      <div class="plano-period">
+        por 3 meses
+      </div>
+
+      <div class="plano-eco">
+        Melhor custo-benefício
+      </div>
+
+      <div class="plano-sep"></div>
+
+      <ul class="plano-features">
+        <li>Participação nos treinos</li>
+        <li>Treinos técnicos e físicos</li>
+        <li>Participação em jogos e amistosos</li>
+        <li>Competições em outras cidades</li>
+        <li>Área do aluno online</li>
+      </ul>
+
+      <button class="btn btn-primary btn-block" onclick="abrirModal('trimestral')">
+        Escolher Plano
+      </button>
+    </div>
+
+    <!-- ANUAL -->
+    <div class="plano-card">
+      <div class="plano-nome">Anual</div>
+
+      <div class="plano-price">
+        <span class="price-rs">R$</span>
+        <span class="price-val">550</span>
+        <span class="price-cents">,00</span>
+      </div>
+
+      <div class="plano-period">
+        por 12 meses
+      </div>
+
+      <div class="plano-eco">
+        Maior economia no ano
+      </div>
+
+      <div class="plano-sep"></div>
+
+      <ul class="plano-features">
+        <li>Participação nos treinos</li>
+        <li>Treinos técnicos e físicos</li>
+        <li>Participação em jogos e amistosos</li>
+        <li>Competições em outras cidades</li>
+        <li>Área do aluno online</li>
+      </ul>
+
+      <button class="btn btn-outline btn-block" onclick="abrirModal('anual')">
+        Melhor Custo-Benefício
+      </button>
+    </div>
+
+  </div>
+
+  <p class="text-sm text-c3 mt-2 reveal">
+    * Primeira aula gratuita para novos alunos.
+  </p>
+</section>
+
+<!-- HORÁRIOS -->
+<section class="section section-alt" id="horarios">
+  <div class="sec-tag">Treinos</div>
+  <h2 class="sec-title">Horários</h2>
+
+  <p class="sec-desc">
+    Treinos de vôlei para homens e mulheres, com foco em evolução técnica, condicionamento físico e participação em jogos e competições.
+  </p>
+
+  <div class="cat-legend mt-2">
+    <span class="cat-inf" style="padding:3px 10px;border-radius:100px">
+      ● Crianças +10
+    </span>
+
+    <span class="cat-juv" style="padding:3px 10px;border-radius:100px">
+      ● Adultos
+    </span>
+
+    <span class="cat-adu" style="padding:3px 10px;border-radius:100px">
+      ● Competitivo
+    </span>
+  </div>
+
+  <div class="horarios-list reveal">
+
+    <!-- QUARTA -->
+    <div class="dia-block">
+
+      <div class="dia-head" onclick="toggleDia(this)">
+        Quarta-feira <span class="dia-toggle">▾</span>
+      </div>
+
+      <div class="dia-slots open">
+
+        <div class="slot-row">
+          <span class="slot-time">20:00</span>
+          <span class="slot-mod">Treino Geral</span>
+          <span class="slot-cat cat-inf">Equipe</span>
+        </div>
+
+        <div class="slot-row">
+          <span class="slot-time">20:30</span>
+          <span class="slot-mod">Fundamentos e Técnica</span>
+          <span class="slot-cat cat-juv">Treino</span>
+        </div>
+
+        <div class="slot-row">
+          <span class="slot-time">21:00</span>
+          <span class="slot-mod">Coletivo Competitivo</span>
+          <span class="slot-cat cat-adu">Jogo</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- DUAS SERRAS -->
+    <div class="dia-block">
+
+      <div class="dia-head" onclick="toggleDia(this)">
+        Em breve · Duas Serras <span class="dia-toggle">▾</span>
+      </div>
+
+      <div class="dia-slots">
+
+        <div class="slot-row">
+          <span class="slot-time">Novo</span>
+          <span class="slot-mod">Nova turma de vôlei</span>
+          <span class="slot-cat cat-inf">Vagas</span>
+        </div>
+
+        <div class="slot-row">
+          <span class="slot-time">Semana</span>
+          <span class="slot-mod">Treinos noturnos</span>
+          <span class="slot-cat cat-juv">Quadra</span>
+        </div>
+
+        <div class="slot-row">
+          <span class="slot-time">Aberto</span>
+          <span class="slot-mod">Inscrições disponíveis</span>
+          <span class="slot-cat cat-adu">Novo</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- DIFERENCIAIS -->
+<section class="section" id="estrutura">
+  <div class="sec-tag">Nossa Estrutura</div>
+  <h2 class="sec-title">Por que o Toque de Mestre?</h2>
+  <div class="diff-grid reveal">
+    <div class="diff-item"><div class="diff-icon">🏐</div><div class="diff-title">Quadra Oficial</div><p class="diff-desc">Quadra em piso adequado, rede oficial e iluminação profissional.</p></div>
+    <div class="diff-item"><div class="diff-icon">🏆</div><div class="diff-title">Treinadores Titulados</div><p class="diff-desc">Professores com formação e experiência em competições.</p></div>
+    <div class="diff-item"><div class="diff-icon">📱</div><div class="diff-title">App do Aluno</div><p class="diff-desc">Acompanhe mensalidades e histórico pelo celular.</p></div>
+    <div class="diff-item"><div class="diff-icon">🥇</div><div class="diff-title">Foco em Competição</div><p class="diff-desc">Preparação para campeonatos regionais e estaduais.</p></div>
+    <div class="diff-item"><div class="diff-icon">👶</div><div class="diff-title">Turma Infantil</div><p class="diff-desc">Metodologia lúdica para os pequenos desde 5 anos.</p></div>
+   
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-band">
+  <h2>Primeira aula grátis!</h2>
+  <p>Preencha o formulário e nossa equipe entra em contato em até 24h.</p>
+  <button class="btn btn-white btn-lg btn-block" style="max-width:320px;margin:0 auto" onclick="abrirModal()">
+    🏐 Garantir Minha Vaga
+  </button>
+  <a href="https://wa.me/5575998724333?text=Olá!%20Quero%20me%20inscrever%20na%20Toque%20de%20Mestre"
+     target="_blank"
+     class="btn btn-woutline btn-lg btn-block" style="max-width:320px;margin:0 auto;display:flex">
+    📲 Falar no WhatsApp
+  </a>
+  <div class="cta-note">Seg–Sex 8h–21h · Sáb 8h–13h</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <img src="logo-mestr.png" alt="Logo" />
+    <div class="footer-brand-name">Toque de Mestre</div>
+  </div>
+  <p>Escola de Vôlei · Formando atletas com técnica e paixão</p>
+  <div class="footer-links">
+    <a href="#modalidades">Turmas</a>
+    <a href="#planos">Planos</a>
+    <a href="#horarios">Horários</a>
+    <a href="login-aluno.html">Área do Aluno</a>
+    <a href="login-admin.html">Admin</a>
+  </div>
+  <div class="footer-copy">© 2026 Toque de Mestre. Todos os direitos reservados.</div>
+</footer>
+
+<!-- ===== MODAL INSCRIÇÃO ===== -->
+<div class="modal-overlay" id="modal-inscricao">
+  <div class="modal modal-inscricao">
+    <div class="modal-header">
+      <div class="modal-title">🏐 Inscrição Gratuita</div>
+      <button class="modal-close" onclick="closeModal('modal-inscricao')">✕</button>
+    </div>
+
+    <!-- FORMULÁRIO -->
+    <div id="form-section">
+      <p style="font-size:13px;color:var(--c2);margin-bottom:20px;line-height:1.6">
+        Preencha seus dados e você será <strong style="color:var(--c1)">cadastrado como aluno</strong>. Nossa equipe confirma o pagamento e te chama no WhatsApp em até 24h.
+      </p>
+
+      <form id="form-inscricao" novalidate>
+        <input type="hidden" id="plano-selecionado" value="mensal"/>
+
+        <div class="form-group">
+          <label class="form-label">Nome Completo *</label>
+          <input type="text" id="i-nome" class="form-control" placeholder="Seu nome completo" required/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Data de Nascimento *</label>
+          <input type="text" id="i-nasc" class="form-control" placeholder="DD/MM/AAAA" maxlength="10" required/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">WhatsApp *</label>
+          <input type="tel" id="i-tel" class="form-control" placeholder="(75) 99999-9999" required/>
+        </div>
+
+        
+
+        <div class="form-group">
+          <label class="form-label">Turma de Interesse *</label>
+          <select id="i-turma" class="form-control" required>
+            <option value="Criança">Criança</option>
+            <option value="Adulto">Adulto </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Plano *</label>
+          <select id="i-plano" class="form-control" required>
+            <option value="mensal">Mensal — R$ 50,00</option>
+            <option value="trimestral">Trimestral — R$ 140,00</option>
+            <option value="anual">Anual — R$ 550,00</option>
+          </select>
+        </div>
+
+        <div id="form-erro" class="hidden" style="background:var(--err-bg);border:1px solid rgba(255,59,92,0.3);border-radius:var(--r);padding:10px 14px;color:var(--err);font-size:13px;margin-bottom:12px"></div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg mt-2" id="btn-enviar">
+          ✅ Confirmar Inscrição
+        </button>
+        <p style="text-align:center;font-size:11px;color:var(--c3);margin-top:12px">
+          Primeira aula gratuita · Sem compromisso
+        </p>
+      </form>
+    </div>
+
+    <!-- SUCESSO -->
+    <div class="success-box hidden" id="success-section">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">Inscrição Realizada!</div>
+      <p class="success-desc">
+        Você foi cadastrado com sucesso!<br>
+        Agora é só aguardar — nossa equipe vai confirmar seu pagamento e entrar em contato.
+      </p>
+      <p style="font-size:13px;color:var(--c2);margin-bottom:20px">
+        Ou clique abaixo para já falar com a gente no WhatsApp:
+      </p>
+      <a id="wapp-link" href="#" target="_blank" class="wapp-btn">
+        <span class="wapp-icon">📲</span>
+        Falar no WhatsApp agora
+      </a>
+      <button class="btn btn-ghost btn-block mt-2" onclick="closeModal('modal-inscricao')">Fechar</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/utils.js"></script>
+<script>
+  // Scroll reveal
+  const revObs = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revObs.unobserve(e.target); }});
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+  // Toggle horário
+  function toggleDia(header) {
+    const slots = header.nextElementSibling;
+    const tog   = header.querySelector('.dia-toggle');
+    slots.classList.toggle('open');
+    tog.textContent = slots.classList.contains('open') ? '▴' : '▾';
+  }
+
+  // Máscara nascimento
+  document.getElementById('i-nasc').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g,'');
+    if (v.length >= 3) v = v.slice(0,2)+'/'+v.slice(2);
+    if (v.length >= 6) v = v.slice(0,5)+'/'+v.slice(5,9);
+    this.value = v;
+  });
+
+  // Abrir modal
+  function abrirModal(plano) {
+    if (plano) document.getElementById('i-plano').value = plano;
+    openModal('modal-inscricao');
+  }
+
+  // Reset modal ao fechar
+  document.getElementById('modal-inscricao').addEventListener('transitionend', function() {
+    if (!this.classList.contains('active')) {
+      document.getElementById('form-section').classList.remove('hidden');
+      document.getElementById('success-section').classList.add('hidden');
+      document.getElementById('form-inscricao').reset();
+      document.getElementById('btn-enviar').disabled = false;
+      document.getElementById('btn-enviar').textContent = '✅ Confirmar Inscrição';
+    }
+  });
+
+  // Submit inscrição — salva como ALUNO no Firebase
+  document.getElementById('form-inscricao').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const nome   = document.getElementById('i-nome').value.trim();
+    const nasc   = document.getElementById('i-nasc').value.trim();
+    const tel    = document.getElementById('i-tel').value.trim();
+    const turma  = document.getElementById('i-turma').value;
+    const plano  = document.getElementById('i-plano').value;
+    const erroEl = document.getElementById('form-erro');
+    const btn    = document.getElementById('btn-enviar');
+
+    // Validações
+    if (!nome || !nasc || !tel || !turma || !plano) {
+      erroEl.textContent = 'Preencha todos os campos obrigatórios.';
+      erroEl.classList.remove('hidden'); return;
+    }
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(nasc)) {
+      erroEl.textContent = 'Data de nascimento inválida. Use DD/MM/AAAA.';
+      erroEl.classList.remove('hidden'); return;
+    }
+
+    erroEl.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = '⏳ Salvando...';
+
+    try {
+      const planoInfo = PLANOS[plano] || { label: plano, dias: 30, valor: 0 };
+      const hoje      = new Date();
+      const vencimento = calcularVencimento(plano, hoje);
+
+      // ── Salva o aluno no Firestore ──
+      const alunoRef = await db.collection(COLECOES.ALUNOS).add({
+        nome,
+        nomeNorm:    nome.toLowerCase(),
+        nascimento:  nasc,
+        telefone:    tel,
+        turma,
+        plano,
+        valor:       planoInfo.valor,
+        inicio:      hoje.toISOString().split('T')[0],
+        vencimento:  firebase.firestore.Timestamp.fromDate(vencimento),
+        status:      'Ativo',
+        statusPgto:  'Aguardando',   // admin vai confirmar
+        origem:      'site',
+        criadoEm:    firebase.firestore.FieldValue.serverTimestamp(),
+      });
+
+      // ── Cria o pagamento inicial como "Pendente" ──
+      await db.collection(COLECOES.PAGAMENTOS).add({
+        alunoId:    alunoRef.id,
+        alunoNome:  nome,
+        plano,
+        valor:      planoInfo.valor,
+        vencimento: firebase.firestore.Timestamp.fromDate(vencimento),
+        status:     'Pendente',
+        comprovanteUrl: null,
+        criadoEm:   firebase.firestore.FieldValue.serverTimestamp(),
+      });
+
+      // ── Notificação para o admin ──
+      await db.collection(COLECOES.NOTIFICACOES).add({
+        titulo:   '🆕 Novo aluno cadastrado via site',
+        mensagem: `${nome} se inscreveu na turma ${turma} — plano ${planoInfo.label}. Confirmar pagamento.`,
+        tipo:     'info',
+        lida:     false,
+        criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+
+      // ── Histórico ──
+      await db.collection(COLECOES.HISTORICO).add({
+        alunoId:   alunoRef.id,
+        nomeAluno: nome,
+        tipo:      'Cadastro',
+        descricao: `Aluno cadastrado via site — Turma: ${turma} | Plano: ${planoInfo.label}`,
+        data:      firebase.firestore.FieldValue.serverTimestamp(),
+      });
+
+      // ── Monta link do WhatsApp com dados do aluno ──
+      const msg = encodeURIComponent(
+        `Olá! Me inscrevi na Escola Toque de Mestre 🏐\n\n` +
+        `📋 *Nome:* ${nome}\n` +
+        `🎓 *Turma:* ${turma}\n` +
+        `📅 *Plano:* ${planoInfo.label} — R$ ${planoInfo.valor.toFixed(2).replace('.',',')}\n\n` +
+        `Aguardo instruções para confirmar minha matrícula!`
+      );
+      document.getElementById('wapp-link').href = `https://wa.me/75998724333?text=${msg}`;
+
+      // ── Mostrar sucesso ──
+      document.getElementById('form-section').classList.add('hidden');
+      document.getElementById('success-section').classList.remove('hidden');
+
+    } catch (err) {
+      console.error(err);
+      erroEl.textContent = 'Erro ao salvar inscrição. Tente novamente ou nos chame no WhatsApp.';
+      erroEl.classList.remove('hidden');
+      btn.disabled = false;
+      btn.textContent = '✅ Confirmar Inscrição';
+    }
+  });
+</script>
+</body>
+</html>

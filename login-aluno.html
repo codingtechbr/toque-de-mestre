@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Área do Aluno — Toque de Mestre</title>
+  <link rel="stylesheet" href="css/main.css"/>
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100svh; padding:20px; }
+    .login-wrap { width:100%; max-width:380px; }
+    .login-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r2); padding:36px 28px; }
+    .login-top { text-align:center; margin-bottom:28px; }
+    .login-top img { width:72px; margin:0 auto 12px; display:block; }
+    .login-title { font-family:var(--font-h); font-size:18px; font-weight:900; margin-bottom:4px; }
+    .login-sub { font-size:12px; color:var(--c3); letter-spacing:0.08em; text-transform:uppercase; }
+    .login-sep { height:1px; background:var(--border); margin:20px 0; }
+    .form-group { margin-bottom:14px; }
+    .err-msg { background:var(--err-bg); border:1px solid rgba(255,59,92,0.3); border-radius:var(--r); padding:10px 14px; color:var(--err); font-size:13px; margin-bottom:14px; }
+    .hint-box {
+      background:rgba(26,86,255,0.07); border:1px solid var(--border2);
+      border-radius:var(--r); padding:12px 14px;
+      font-size:12px; color:var(--c2); line-height:1.6; margin-top:14px;
+    }
+    .hint-box strong { color:var(--c1); }
+    .login-footer { text-align:center; margin-top:20px; font-size:12px; color:var(--c3); }
+    .login-footer a { color:var(--blue); text-decoration:none; }
+  </style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loading-logo">
+    <img src="logo-mestr.png" alt="Logo"/>
+    Toque de Mestre
+  </div>
+  <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+</div>
+
+<div id="toast-container"></div>
+
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-top">
+      <img src="logo-mestr.png" alt="Logo"/>
+      <div class="login-title">Área do Aluno</div>
+      <div class="login-sub">Toque de Mestre</div>
+    </div>
+    <div class="login-sep"></div>
+
+    <form id="form-login" novalidate>
+      <div class="form-group">
+        <label class="form-label">Nome Completo</label>
+        <input type="text" id="nome" class="form-control" placeholder="Seu nome completo" required autocomplete="name"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Data de Nascimento (senha)</label>
+        <input type="text" id="nascimento" class="form-control" placeholder="DD/MM/AAAA" maxlength="10" required/>
+      </div>
+      <div id="err-msg" class="err-msg hidden"></div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg" id="btn-login">Entrar</button>
+    </form>
+
+    <div class="hint-box">
+      💡 Sua <strong>senha</strong> é sua <strong>data de nascimento</strong>.<br>
+      Exemplo: <strong>15/08/2010</strong>
+    </div>
+
+    <div class="login-footer">
+      <a href="index.html">← Voltar ao site</a> &nbsp;·&nbsp;
+      
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/utils.js"></script>
+<script>
+  if (sessionStorage.getItem('alunoLogado')) { location.href = 'aluno.html'; }
+  else { hideLoading(); }
+
+  document.getElementById('nascimento').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g,'');
+    if (v.length>=3) v=v.slice(0,2)+'/'+v.slice(2);
+    if (v.length>=6) v=v.slice(0,5)+'/'+v.slice(5,9);
+    this.value = v;
+  });
+
+  document.getElementById('form-login').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const nome = document.getElementById('nome').value.trim().toLowerCase();
+    const nasc = document.getElementById('nascimento').value.trim();
+    const err  = document.getElementById('err-msg');
+    const btn  = document.getElementById('btn-login');
+
+    if (!nome || !nasc) { err.textContent='Preencha todos os campos.'; err.classList.remove('hidden'); return; }
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(nasc)) { err.textContent='Data inválida. Use DD/MM/AAAA.'; err.classList.remove('hidden'); return; }
+
+    btn.disabled=true; btn.textContent='Verificando...'; err.classList.add('hidden');
+
+    try {
+      const snap = await db.collection(COLECOES.ALUNOS)
+        .where('nomeNorm','==',nome).where('nascimento','==',nasc).limit(1).get();
+      if (snap.empty) throw new Error('Dados não encontrados. Verifique nome e data de nascimento.');
+      const aluno = { id: snap.docs[0].id, ...snap.docs[0].data() };
+      sessionStorage.setItem('alunoLogado', JSON.stringify(aluno));
+      showToast('Bem-vindo, ' + aluno.nome + '!', 'success');
+      setTimeout(() => location.href = 'aluno.html', 700);
+    } catch(ex) {
+      err.textContent = ex.message || 'Erro ao entrar.';
+      err.classList.remove('hidden');
+      btn.disabled=false; btn.textContent='Entrar';
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Painel Admin — Toque de Mestre</title>
+  <link rel="stylesheet" href="css/main.css"/>
+  <style>
+    /* ── LAYOUT MOBILE ── */
+    .top-bar {
+      position:sticky; top:0; z-index:200;
+      background:rgba(10,13,18,0.97); backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--border);
+      height:56px; padding:0 16px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .top-logo { display:flex; align-items:center; gap:9px; }
+    .top-logo img { height:32px; }
+    .top-logo-name { font-family:var(--font-h); font-size:13px; font-weight:900; }
+    .top-logo-sub  { font-size:9px; color:var(--blue); letter-spacing:0.12em; text-transform:uppercase; }
+    .top-right { display:flex; align-items:center; gap:8px; }
+
+    /* ── NAV TABS ── */
+    .nav-tabs {
+      display:flex; overflow-x:auto; -webkit-overflow-scrolling:touch;
+      background:var(--bg2); border-bottom:1px solid var(--border);
+      scrollbar-width:none; position:sticky; top:56px; z-index:100;
+    }
+    .nav-tabs::-webkit-scrollbar { display:none; }
+    .tab-btn {
+      flex-shrink:0; padding:13px 18px;
+      font-family:var(--font-h); font-size:11px; font-weight:700;
+      letter-spacing:0.08em; text-transform:uppercase;
+      color:var(--c3); border:none; background:none; cursor:pointer;
+      border-bottom:2px solid transparent;
+      transition:all 0.2s; white-space:nowrap;
+    }
+    .tab-btn.active { color:var(--blue); border-bottom-color:var(--blue); }
+
+    /* ── PAGE ── */
+    .page { max-width:680px; margin:0 auto; padding:20px 16px 40px; }
+    .page-section { display:none; }
+    .page-section.active { display:block; animation:fadeUp 0.3s ease both; }
+
+    /* ── TOPBAR SECTION ── */
+    .sec-top {
+      display:flex; align-items:flex-start; justify-content:space-between;
+      flex-wrap:wrap; gap:12px; margin-bottom:20px;
+    }
+    .sec-head-title { font-family:var(--font-h); font-size:18px; font-weight:900; }
+    .sec-head-sub   { font-size:12px; color:var(--c3); margin-top:2px; }
+
+    /* ── STAT CARDS ── */
+    .stats-grid {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:10px; margin-bottom:20px;
+    }
+    .stat-card {
+      background:var(--bg2); border:1px solid var(--border);
+      border-radius:var(--r2); padding:16px;
+      position:relative; overflow:hidden;
+      transition:border-color 0.2s;
+    }
+    .stat-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background:var(--blue);
+    }
+    .stat-card.ok::before   { background:var(--ok); }
+    .stat-card.warn::before { background:var(--warn); }
+    .stat-card.err::before  { background:var(--err); }
+    .stat-emoji { font-size:20px; margin-bottom:8px; }
+    .stat-label { font-size:10px; color:var(--c3); text-transform:uppercase; letter-spacing:0.1em; font-family:var(--font-h); }
+    .stat-num   { font-family:var(--font-h); font-size:28px; font-weight:900; margin-top:4px; color:var(--blue); line-height:1; }
+    .stat-card.ok   .stat-num { color:var(--ok); }
+    .stat-card.warn .stat-num { color:var(--warn); }
+    .stat-card.err  .stat-num { color:var(--err); }
+
+    /* ── DATA CARD ── */
+    .data-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r2); overflow:hidden; margin-bottom:16px; }
+    .data-card-head {
+      padding:14px 16px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+    }
+    .data-card-title { font-family:var(--font-h); font-size:12px; font-weight:800; color:var(--blue); letter-spacing:0.1em; text-transform:uppercase; }
+
+    /* ── ALUNO ROW ── */
+    .aluno-row {
+      padding:14px 16px; border-bottom:1px solid rgba(255,255,255,0.04);
+      display:flex; align-items:center; gap:12px; transition:background 0.15s;
+    }
+    .aluno-row:last-child { border-bottom:none; }
+    .aluno-row:hover { background:rgba(26,86,255,0.04); }
+    .aluno-info { flex:1; min-width:0; }
+    .aluno-name { font-family:var(--font-h); font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .aluno-meta { font-size:11px; color:var(--c3); margin-top:2px; }
+    .aluno-actions { display:flex; gap:6px; flex-shrink:0; }
+
+    /* ── PGTO ROW ── */
+    .pgto-row {
+      padding:14px 16px; border-bottom:1px solid rgba(255,255,255,0.04);
+      transition:background 0.15s;
+    }
+    .pgto-row:last-child { border-bottom:none; }
+    .pgto-row:hover { background:rgba(26,86,255,0.04); }
+    .pgto-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+    .pgto-nome { font-family:var(--font-h); font-size:14px; font-weight:700; }
+    .pgto-meta { font-size:11px; color:var(--c3); }
+    .pgto-actions { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+
+    /* ── FILTROS ── */
+    .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .filters .form-control { font-size:13px; padding:9px 12px; flex:1; min-width:120px; max-width:200px; }
+    .search-input { min-width:180px !important; }
+
+    /* ── CHARTS ── */
+    .chart-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r2); padding:18px; margin-bottom:14px; }
+    .chart-title { font-family:var(--font-h); font-size:11px; font-weight:800; color:var(--blue); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:16px; }
+    .chart-wrap  { position:relative; height:200px; }
+
+    /* ── FIN GRID ── */
+    .fin-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; }
+    .fin-item { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r2); padding:16px; text-align:center; }
+    .fin-lbl  { font-size:10px; color:var(--c3); text-transform:uppercase; letter-spacing:0.1em; font-family:var(--font-h); }
+    .fin-val  { font-family:var(--font-h); font-size:20px; font-weight:900; color:var(--ok); margin-top:4px; }
+
+    /* ── NOTIF ── */
+    .notif-item {
+      padding:14px 16px; border-bottom:1px solid rgba(255,255,255,0.04);
+      display:flex; gap:10px; align-items:flex-start; transition:background 0.15s;
+    }
+    .notif-item:last-child { border-bottom:none; }
+    .notif-item.unread { background:rgba(26,86,255,0.04); }
+    .notif-txt  { font-size:13px; color:var(--c2); line-height:1.5; }
+    .notif-time { font-size:11px; color:var(--c3); margin-top:3px; }
+
+    /* ── MODAL LARGE ── */
+    .modal.modal-lg { max-width:560px; }
+
+    /* ── EMPTY STATE ── */
+    .empty { text-align:center; padding:40px 20px; }
+    .empty-icon { font-size:40px; margin-bottom:12px; }
+    .empty-text { font-size:14px; color:var(--c3); }
+
+    /* Badge notificações */
+    .notif-count {
+      background:var(--err); color:#fff; border-radius:50%;
+      width:16px; height:16px; font-size:9px; font-weight:900;
+      display:flex; align-items:center; justify-content:center;
+      margin-left:4px; flex-shrink:0;
+    }
+  </style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loading-logo">
+    <img src="logo-mestr.png" alt="Logo"/>
+    Toque de Mestre
+  </div>
+  <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+</div>
+
+<div id="toast-container"></div>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-logo">
+    <img src="logo-mestr.png" alt="Logo"/>
+    <div>
+      <div class="top-logo-name">Toque de Mestre</div>
+      <div class="top-logo-sub">Admin</div>
+    </div>
+  </div>
+  <div class="top-right">
+    <button class="btn btn-ghost btn-sm" onclick="logout()">Sair</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="nav-tabs" id="nav-tabs">
+  <button class="tab-btn active" onclick="goTab('dashboard',this)">Dashboard</button>
+  <button class="tab-btn" onclick="goTab('alunos',this)">Alunos</button>
+  <button class="tab-btn" onclick="goTab('pagamentos',this)">
+    Pagamentos <span id="badge-pgto" class="notif-count hidden">0</span>
+  </button>
+  <button class="tab-btn" onclick="goTab('relatorios',this)">Relatórios</button>
+  <button class="tab-btn" onclick="goTab('notificacoes',this)">
+    Alertas <span id="badge-notif" class="notif-count hidden">0</span>
+  </button>
+</div>
+
+<!-- PAGE CONTENT -->
+<div class="page">
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="page-section active" id="tab-dashboard">
+    <div class="sec-top">
+      <div>
+        <div class="sec-head-title">Dashboard</div>
+        <div class="sec-head-sub" id="data-hoje">—</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="abrirModalAluno()">+ Novo Aluno</button>
+    </div>
+
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card">      <div class="stat-emoji">👥</div><div class="stat-label">Total Alunos</div>    <div class="stat-num" id="s-total">—</div></div>
+      <div class="stat-card ok">   <div class="stat-emoji">✅</div><div class="stat-label">Pgtos Pagos</div>    <div class="stat-num" id="s-pagos">—</div></div>
+      <div class="stat-card warn"> <div class="stat-emoji">⏳</div><div class="stat-label">Pendentes</div>      <div class="stat-num" id="s-pend">—</div></div>
+      <div class="stat-card err">  <div class="stat-emoji">🔴</div><div class="stat-label">Vencidos</div>       <div class="stat-num" id="s-venc">—</div></div>
+      <div class="stat-card ok">   <div class="stat-emoji">💰</div><div class="stat-label">Arrecadado</div>     <div class="stat-num" id="s-arrec" style="font-size:18px">—</div></div>
+      <div class="stat-card warn"> <div class="stat-emoji">⚠️</div><div class="stat-label">Inadimplentes</div> <div class="stat-num" id="s-inad">—</div></div>
+      <div class="stat-card">      <div class="stat-emoji">🆕</div><div class="stat-label">Novos no Mês</div>  <div class="stat-num" id="s-novos">—</div></div>
+      <div class="stat-card warn"> <div class="stat-emoji">⌛</div><div class="stat-label">Aguardando</div>    <div class="stat-num" id="s-aguard">—</div></div>
+    </div>
+
+    <!-- Gráficos -->
+    <div class="chart-card">
+      <div class="chart-title">Pagamentos por Status</div>
+      <div class="chart-wrap"><canvas id="chart-status"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Alunos por Turma</div>
+      <div class="chart-wrap"><canvas id="chart-turmas"></canvas></div>
+    </div>
+
+    <!-- Alunos aguardando confirmação -->
+    <div class="data-card">
+      <div class="data-card-head">
+        <div class="data-card-title">⌛ Aguardando Confirmação de Pgto</div>
+      </div>
+      <div id="lista-aguardando"></div>
+    </div>
+  </div>
+
+  <!-- ===== ALUNOS ===== -->
+  <div class="page-section" id="tab-alunos">
+    <div class="sec-top">
+      <div>
+        <div class="sec-head-title">Alunos</div>
+        <div class="sec-head-sub" id="total-alunos-label">—</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="exportarAlunosExcel()">📥 Excel</button>
+        <button class="btn btn-primary btn-sm" onclick="abrirModalAluno()">+ Novo</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <input type="text" class="form-control search-input" id="busca-aluno" placeholder="🔍 Buscar nome..." oninput="filtrarAlunos()"/>
+      <select class="form-control" id="filtro-turma" onchange="filtrarAlunos()">
+        <option value="">Todas as turmas</option>
+        
+        <option value="Criança">Criança</option>
+        <option value="Adulto">Adulto</option>
+      </select>
+    </div>
+
+    <div class="data-card">
+      <div id="lista-alunos"></div>
+    </div>
+  </div>
+
+  <!-- ===== PAGAMENTOS ===== -->
+  <div class="page-section" id="tab-pagamentos">
+    <div class="sec-top">
+      <div>
+        <div class="sec-head-title">Pagamentos</div>
+        <div class="sec-head-sub">Confirme ou rejeite pagamentos</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="exportarPagamentosExcel()">📥 Excel</button>
+    </div>
+
+    <div class="filters">
+      <input type="text" class="form-control search-input" id="busca-pgto" placeholder="🔍 Buscar aluno..." oninput="filtrarPagamentos()"/>
+      <select class="form-control" id="filtro-status-pgto" onchange="filtrarPagamentos()">
+        <option value="">Todos</option>
+        <option value="Pendente">Pendente</option>
+        <option value="Pago">Pago</option>
+        <option value="Vencido">Vencido</option>
+        <option value="Aguardando">Aguardando</option>
+      </select>
+    </div>
+
+    <div class="data-card">
+      <div id="lista-pagamentos"></div>
+    </div>
+  </div>
+
+  <!-- ===== RELATÓRIOS ===== -->
+  <div class="page-section" id="tab-relatorios">
+    <div class="sec-head-title" style="margin-bottom:20px">Relatórios</div>
+
+    <div class="fin-grid" id="fin-grid">
+      <div class="fin-item"><div class="fin-lbl">Arrecadado</div><div class="fin-val" id="fin-arrec">—</div></div>
+      <div class="fin-item"><div class="fin-lbl">Pendente</div><div class="fin-val" style="color:var(--warn)" id="fin-pend">—</div></div>
+      <div class="fin-item"><div class="fin-lbl">Vencido</div><div class="fin-val" style="color:var(--err)" id="fin-venc">—</div></div>
+      <div class="fin-item"><div class="fin-lbl">Previsão Mensal</div><div class="fin-val" id="fin-prev">—</div></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-primary btn-block" onclick="exportarAlunosExcel()">📥 Exportar Alunos (Excel)</button>
+      <button class="btn btn-primary btn-block" onclick="exportarPagamentosExcel()">📥 Exportar Pagamentos (Excel)</button>
+      <button class="btn btn-outline btn-block" onclick="exportarInadimplentesExcel()">📥 Lista de Inadimplentes</button>
+      <button class="btn btn-outline btn-block" onclick="exportarFinanceiroExcel()">📥 Relatório Financeiro</button>
+    </div>
+  </div>
+
+  <!-- ===== NOTIFICAÇÕES ===== -->
+  <div class="page-section" id="tab-notificacoes">
+    <div class="sec-top">
+      <div class="sec-head-title">Alertas</div>
+      <button class="btn btn-ghost btn-sm" onclick="marcarTodasLidas()">✅ Marcar lidas</button>
+    </div>
+    <div class="data-card">
+      <div id="lista-notificacoes"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== MODAL ALUNO ===== -->
+<div class="modal-overlay" id="modal-aluno">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-aluno-titulo">Novo Aluno</div>
+      <button class="modal-close" onclick="closeModal('modal-aluno')">✕</button>
+    </div>
+    <form id="form-aluno" novalidate>
+      <input type="hidden" id="aluno-id"/>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="form-group">
+          <label class="form-label">Nome Completo *</label>
+          <input type="text" id="a-nome" class="form-control" placeholder="Nome completo" required/>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group">
+            <label class="form-label">Data de Nascimento *</label>
+            <input type="text" id="a-nasc" class="form-control" placeholder="DD/MM/AAAA" maxlength="10" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Telefone</label>
+            <input type="tel" id="a-tel" class="form-control" placeholder="(75) 99999-9999"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">E-mail</label>
+          <input type="email" id="a-email" class="form-control" placeholder="email@email.com"/>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group">
+            <label class="form-label">Turma *</label>
+            <select id="a-turma" class="form-control" required>
+              <option value="">Selecione</option>
+              <option value="Criança">Criança</option>
+              <option value="Adulto">Adulto</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Plano *</label>
+            <select id="a-plano" class="form-control" required onchange="calcVenc()">
+              <option value="mensal">Mensal — R$ 50,00</option>
+              <option value="trimestral">Trimestral — R$ 140,00</option>
+              <option value="anual">Anual — R$ 550,00</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group">
+            <label class="form-label">Data Início</label>
+            <input type="date" id="a-inicio" class="form-control" onchange="calcVenc()"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Vencimento</label>
+            <input type="date" id="a-venc" class="form-control" readonly style="opacity:.5"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status Pagamento</label>
+          <select id="a-statusPgto" class="form-control">
+            <option value="Aguardando">Aguardando</option>
+            <option value="Pendente">Pendente</option>
+            <option value="Pago">Pago</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observações</label>
+          <textarea id="a-obs" class="form-control" rows="2" placeholder="Observações..."></textarea>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('modal-aluno')">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="btn-salvar">💾 Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== MODAL COMPROVANTE ===== -->
+<div class="modal-overlay" id="modal-comprovante">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🧾 Comprovante</div>
+      <button class="modal-close" onclick="closeModal('modal-comprovante')">✕</button>
+    </div>
+    <input type="hidden" id="comp-pgto-id"/>
+    <div id="comp-img" style="text-align:center;margin-bottom:16px"></div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn btn-success" onclick="aprovarPgtoModal()">✅ Aprovar</button>
+      <button class="btn btn-danger"  onclick="rejeitarPgtoModal()">❌ Rejeitar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL REGISTRAR PAGAMENTO ===== -->
+<div class="modal-overlay" id="modal-pagamento">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">💰 Registrar Pagamento</div>
+      <button class="modal-close" onclick="closeModal('modal-pagamento')">✕</button>
+    </div>
+    <input type="hidden" id="pg-pgto-id"/>
+    <input type="hidden" id="pg-aluno-id"/>
+    <div style="margin-bottom:14px">
+      <div id="pg-aluno-nome" style="font-family:var(--font-h);font-weight:700;font-size:15px;margin-bottom:2px"></div>
+      <div id="pg-aluno-plano" style="font-size:12px;color:var(--c3)"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Data em que o aluno pagou *</label>
+      <input type="date" id="pg-data" class="form-control" required/>
+    </div>
+    <div class="form-group" style="margin-top:10px">
+      <label class="form-label">Novo vencimento (calculado a partir da data acima)</label>
+      <input type="date" id="pg-novo-venc" class="form-control" readonly style="opacity:.6"/>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-pagamento')">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="btn-confirmar-pgto" onclick="confirmarRegistroPagamento()">✅ Confirmar Pagamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase + SheetJS + Chart.js -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/utils.js"></script>
+<script>
+// ── Estado ──────────────────────────────────────────────────
+let alunos = [], pagamentos = [];
+let chartStatus = null, chartTurmas = null;
+
+// ── Auth guard ───────────────────────────────────────────────
+auth.onAuthStateChanged(u => {
+  if (!u) { location.href = 'login-admin.html'; return; }
+  document.getElementById('data-hoje').textContent =
+    new Date().toLocaleDateString('pt-BR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  iniciar();
+});
+
+async function logout() {
+  const ok = await confirmar('Deseja sair do painel?');
+  if (ok) { await auth.signOut(); location.href = 'login-admin.html'; }
+}
+
+// ── Navegação ────────────────────────────────────────────────
+function goTab(id, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+  if (id==='alunos')       renderAlunos(alunos);
+  if (id==='pagamentos')   renderPagamentos(pagamentos);
+  if (id==='relatorios')   renderFinanceiro();
+  if (id==='notificacoes') carregarNotificacoes();
+}
+
+// ── Init ─────────────────────────────────────────────────────
+async function iniciar() {
+  try {
+    await Promise.all([carregarAlunos(), carregarPagamentos()]);
+    renderDashboard();
+    atualizarBadges();
+  } catch(e) { showToast('Erro ao carregar dados: '+e.message, 'error'); }
+  hideLoading();
+}
+
+async function carregarAlunos() {
+  const snap = await db.collection(COLECOES.ALUNOS).orderBy('criadoEm','desc').get();
+  alunos = snap.docs.map(d=>({id:d.id,...d.data()}));
+}
+
+async function carregarPagamentos() {
+  const snap = await db.collection(COLECOES.PAGAMENTOS).orderBy('criadoEm','desc').get();
+  pagamentos = snap.docs.map(d=>({id:d.id,...d.data()}));
+}
+
+// ── Dashboard ────────────────────────────────────────────────
+function renderDashboard() {
+  const hoje    = new Date();
+  const mAtual  = hoje.getMonth(), aAtual = hoje.getFullYear();
+  const pagos   = pagamentos.filter(p=>p.status==='Pago');
+  const pend    = pagamentos.filter(p=>p.status==='Pendente');
+  const venc    = pagamentos.filter(p=>p.status==='Vencido');
+  const aguard  = alunos.filter(a=>a.statusPgto==='Aguardando');
+  const inad    = alunos.filter(a=>{ const d=diasParaVencer(a.vencimento); return d!==null&&d<0; });
+  const novos   = alunos.filter(a=>{ if(!a.criadoEm) return false; const d=a.criadoEm.toDate?a.criadoEm.toDate():new Date(a.criadoEm); return d.getMonth()===mAtual&&d.getFullYear()===aAtual; });
+  const arrec   = pagos.reduce((s,p)=>s+(p.valor||0),0);
+
+  document.getElementById('s-total').textContent = alunos.length;
+  document.getElementById('s-pagos').textContent = pagos.length;
+  document.getElementById('s-pend').textContent  = pend.length;
+  document.getElementById('s-venc').textContent  = venc.length;
+  document.getElementById('s-arrec').textContent = formatMoney(arrec);
+  document.getElementById('s-inad').textContent  = inad.length;
+  document.getElementById('s-novos').textContent = novos.length;
+  document.getElementById('s-aguard').textContent= aguard.length;
+
+  // Aguardando confirmação
+  const listaAg = document.getElementById('lista-aguardando');
+  if (!aguard.length) {
+    listaAg.innerHTML = '<div class="empty"><div class="empty-icon">✅</div><div class="empty-text">Nenhum pagamento aguardando</div></div>';
+  } else {
+    listaAg.innerHTML = aguard.map(a => `
+      <div class="aluno-row">
+        <div class="avatar">${getInitials(a.nome)}</div>
+        <div class="aluno-info">
+          <div class="aluno-name">${sanitize(a.nome)}</div>
+          <div class="aluno-meta">${sanitize(a.turma||'—')} · ${PLANOS[a.plano]?.label||''} · Vence: ${a.vencimento?formatDate(a.vencimento):'—'}</div>
+        </div>
+        <div class="aluno-actions">
+          <button class="btn btn-success btn-sm" onclick="abrirRegistrarPagamentoAluno('${a.id}')" title="Registrar pagamento">💰</button>
+          <button class="btn btn-danger btn-sm"  onclick="rejeitarPgtoAluno('${a.id}')" title="Rejeitar">❌</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Gráficos
+  const cc = { responsive:true,maintainAspectRatio:false, plugins:{legend:{labels:{color:'rgba(240,244,255,0.6)',font:{size:12}}}} };
+
+  if (chartStatus) chartStatus.destroy();
+  chartStatus = new Chart(document.getElementById('chart-status'), {
+    type:'doughnut',
+    data:{
+      labels:['Pago','Pendente','Vencido','Aguardando'],
+      datasets:[{
+        data:[pagos.length,pend.length,venc.length,aguard.length],
+        backgroundColor:['rgba(0,201,122,0.75)','rgba(245,166,35,0.75)','rgba(255,59,92,0.75)','rgba(26,86,255,0.75)'],
+        borderWidth:0
+      }]
+    },
+    options:{...cc,cutout:'60%'}
+  });
+
+  const turmasCount = {};
+  alunos.forEach(a=>{ turmasCount[a.turma||'Sem turma']=(turmasCount[a.turma||'Sem turma']||0)+1; });
+
+  if (chartTurmas) chartTurmas.destroy();
+  chartTurmas = new Chart(document.getElementById('chart-turmas'), {
+    type:'bar',
+    data:{
+      labels:Object.keys(turmasCount),
+      datasets:[{
+        data:Object.values(turmasCount),
+        backgroundColor:'rgba(26,86,255,0.65)',
+        borderRadius:6, borderWidth:0
+      }]
+    },
+    options:{
+      ...cc,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{color:'rgba(240,244,255,0.5)'},grid:{color:'rgba(255,255,255,0.04)'}},
+        y:{ticks:{color:'rgba(240,244,255,0.5)'},grid:{color:'rgba(255,255,255,0.04)'}}
+      }
+    }
+  });
+}
+
+// ── Confirmar/Rejeitar pgto pelo dashboard ───────────────────
+// Mantido por compatibilidade — agora abre o modal para escolher a data real do pagamento
+// (antes, este botão confirmava o pagamento sem nunca renovar o vencimento do aluno).
+async function confirmarPgtoAluno(alunoId) {
+  abrirRegistrarPagamentoAluno(alunoId);
+}
+
+async function rejeitarPgtoAluno(alunoId) {
+  const ok = await confirmar('Rejeitar / marcar como vencido?');
+  if (!ok) return;
+  try {
+    await db.collection(COLECOES.ALUNOS).doc(alunoId).update({ statusPgto:'Vencido' });
+    const snap = await db.collection(COLECOES.PAGAMENTOS).where('alunoId','==',alunoId).where('status','==','Pendente').limit(1).get();
+    if (!snap.empty) await snap.docs[0].ref.update({ status:'Vencido' });
+    showToast('Pagamento rejeitado.','warning');
+    await iniciar(); renderDashboard();
+  } catch(e){ showToast('Erro: '+e.message,'error'); }
+}
+
+// ── Alunos ───────────────────────────────────────────────────
+function renderAlunos(lista) {
+  document.getElementById('total-alunos-label').textContent = `${lista.length} aluno(s)`;
+  const el = document.getElementById('lista-alunos');
+  if (!lista.length) {
+    el.innerHTML='<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">Nenhum aluno encontrado</div></div>'; return;
+  }
+  el.innerHTML = lista.map(a => {
+    const dias = diasParaVencer(a.vencimento);
+    const vencido = dias!==null && dias<0;
+    const aviso = dias!==null&&dias>=0&&dias<=5 ? `<span style="color:var(--warn);font-size:11px"> ⚠️${dias}d</span>` : '';
+    const vencStr = a.vencimento ? formatDate(a.vencimento) : '—';
+    return `<div class="aluno-row">
+      <div class="avatar">${getInitials(a.nome)}</div>
+      <div class="aluno-info">
+        <div class="aluno-name">${sanitize(a.nome)}${aviso}</div>
+        <div class="aluno-meta">${sanitize(a.turma||'—')} · ${PLANOS[a.plano]?.label||'—'} · ${getStatusBadge(a.statusPgto||'Pendente')}</div>
+        <div class="aluno-meta" style="${vencido?'color:rgba(255,59,92,0.9)':''}">📅 Vencimento: ${vencStr}</div>
+      </div>
+      <div class="aluno-actions">
+        <button class="btn btn-success btn-sm" onclick="abrirRegistrarPagamentoAluno('${a.id}')" title="Registrar pagamento">💰</button>
+        <button class="btn btn-ghost btn-sm" onclick="editarAluno('${a.id}')" title="Editar">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="excluirAluno('${a.id}')" title="Excluir">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filtrarAlunos() {
+  const b = document.getElementById('busca-aluno').value.toLowerCase();
+  const t = document.getElementById('filtro-turma').value;
+  renderAlunos(alunos.filter(a =>
+    (!b || a.nome?.toLowerCase().includes(b)) &&
+    (!t || a.turma === t)
+  ));
+}
+
+// ── Pagamentos ───────────────────────────────────────────────
+function renderPagamentos(lista) {
+  const el = document.getElementById('lista-pagamentos');
+  if (!lista.length) {
+    el.innerHTML='<div class="empty"><div class="empty-icon">💳</div><div class="empty-text">Nenhum pagamento</div></div>'; return;
+  }
+  el.innerHTML = lista.map(p => {
+    const a = alunos.find(x=>x.id===p.alunoId)||{};
+    const temComp = !!p.comprovanteUrl;
+    return `<div class="pgto-row">
+      <div class="pgto-top">
+        <div class="pgto-nome">${sanitize(a.nome||p.alunoNome||'—')}</div>
+        ${getStatusBadge(p.status||'Pendente')}
+      </div>
+      <div class="pgto-meta">${PLANOS[p.plano]?.label||'—'} · ${formatMoney(p.valor)} · Venc: ${formatDate(p.vencimento)}</div>
+      <div class="pgto-actions">
+        <button class="btn btn-success btn-sm" onclick="abrirRegistrarPagamento('${p.id}','${p.alunoId}')">💰 Registrar Pagamento</button>
+        <button class="btn btn-danger btn-sm"  onclick="rejeitarPgto('${p.id}','${p.alunoId}')">❌ Rejeitar</button>
+        ${temComp ? `<button class="btn btn-ghost btn-sm" onclick="verComprovante('${p.id}')">🧾 Ver</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filtrarPagamentos() {
+  const b = document.getElementById('busca-pgto').value.toLowerCase();
+  const s = document.getElementById('filtro-status-pgto').value;
+  renderPagamentos(pagamentos.filter(p => {
+    const a = alunos.find(x=>x.id===p.alunoId);
+    const matchN = !b || a?.nome?.toLowerCase().includes(b) || p.alunoNome?.toLowerCase().includes(b);
+    const matchS = !s || p.status===s;
+    return matchN && matchS;
+  }));
+}
+
+// Mantido por compatibilidade — agora só abre o modal de registro,
+// que pede a data real do pagamento antes de renovar o vencimento.
+async function aprovarPgto(pgtoId, alunoId) {
+  abrirRegistrarPagamento(pgtoId, alunoId);
+}
+
+// ── Registrar Pagamento (com data escolhida) ─────────────────
+let pgRegistro = { pgtoId:null, alunoId:null, plano:null };
+
+// Abre o modal a partir de um registro de pagamento já existente (pendente/aguardando)
+function abrirRegistrarPagamento(pgtoId, alunoId) {
+  const p = pgtoId ? pagamentos.find(x=>x.id===pgtoId) : null;
+  const a = alunos.find(x=>x.id===alunoId);
+  if (!a) { showToast('Aluno não encontrado.','error'); return; }
+
+  pgRegistro = { pgtoId: pgtoId||null, alunoId, plano: p?.plano || a.plano || 'mensal' };
+
+  document.getElementById('pg-pgto-id').value  = pgtoId || '';
+  document.getElementById('pg-aluno-id').value = alunoId || '';
+  document.getElementById('pg-aluno-nome').textContent  = a.nome || '';
+  document.getElementById('pg-aluno-plano').textContent =
+    `${PLANOS[pgRegistro.plano]?.label||'—'} · ${formatMoney(p?.valor ?? a.valor)}`;
+
+  document.getElementById('pg-data').value = new Date().toISOString().split('T')[0];
+  atualizarPreviaVencimento();
+  openModal('modal-pagamento');
+}
+
+// Abre o modal a partir de um aluno, encontrando (ou não) um pagamento pendente dele.
+// Útil para registrar pagamentos feitos fora do sistema / atrasados, direto pela lista de alunos.
+function abrirRegistrarPagamentoAluno(alunoId) {
+  const p = pagamentos.find(x => x.alunoId===alunoId && (x.status==='Pendente' || x.status==='Vencido' || x.status==='Aguardando'));
+  abrirRegistrarPagamento(p?.id || null, alunoId);
+}
+
+document.getElementById('pg-data').addEventListener('change', atualizarPreviaVencimento);
+
+function atualizarPreviaVencimento() {
+  const dataStr = document.getElementById('pg-data').value;
+  if (!dataStr) return;
+  const novoVenc = calcularVencimento(pgRegistro.plano, dataStr + 'T00:00:00');
+  document.getElementById('pg-novo-venc').value = novoVenc.toISOString().split('T')[0];
+}
+
+async function confirmarRegistroPagamento() {
+  const dataStr = document.getElementById('pg-data').value;
+  if (!dataStr) { showToast('Selecione a data em que o aluno pagou.','warning'); return; }
+
+  const { pgtoId, alunoId, plano } = pgRegistro;
+  const aluno = alunos.find(x=>x.id===alunoId);
+  if (!aluno) { showToast('Aluno não encontrado.','error'); return; }
+
+  const btn = document.getElementById('btn-confirmar-pgto');
+  btn.disabled = true; btn.textContent = '⏳ Salvando...';
+
+  try {
+    const dataPagamento   = new Date(dataStr + 'T00:00:00');
+    const novoVenc        = calcularVencimento(plano, dataPagamento);
+    const novoVencTs       = firebase.firestore.Timestamp.fromDate(novoVenc);
+    const dataPagamentoTs  = firebase.firestore.Timestamp.fromDate(dataPagamento);
+    const planoInfo        = PLANOS[plano] || { valor:0 };
+
+    if (pgtoId) {
+      // Já existe um registro de pagamento (pendente/aguardando/vencido) — atualiza
+      await db.collection(COLECOES.PAGAMENTOS).doc(pgtoId).update({
+        status: 'Pago',
+        dataPagamento: dataPagamentoTs,
+        vencimento: novoVencTs
+      });
+    } else {
+      // Não havia pagamento pendente registrado (ex: pago fora do sistema) — cria um novo já como Pago
+      await db.collection(COLECOES.PAGAMENTOS).add({
+        alunoId, alunoNome: aluno.nome, plano,
+        valor: planoInfo.valor,
+        vencimento: novoVencTs,
+        status: 'Pago',
+        dataPagamento: dataPagamentoTs,
+        comprovanteUrl: null,
+        criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+
+    // Atualiza o aluno: status, vencimento renovado e data do último pagamento
+    await db.collection(COLECOES.ALUNOS).doc(alunoId).update({
+      statusPgto: 'Pago',
+      vencimento: novoVencTs,
+      ultimoPagamento: dataPagamentoTs
+    });
+
+    await registrarHistorico(
+      alunoId, aluno.nome, 'Pagamento',
+      `Pagamento registrado (pago em ${dataPagamento.toLocaleDateString('pt-BR')}) — novo vencimento ${novoVenc.toLocaleDateString('pt-BR')}`,
+      planoInfo.valor
+    );
+
+    await db.collection(COLECOES.NOTIFICACOES).add({
+      titulo: '✅ Pagamento registrado',
+      mensagem: `Pagamento de ${aluno.nome} confirmado. Vencimento renovado para ${novoVenc.toLocaleDateString('pt-BR')}.`,
+      tipo: 'success', lida: false, criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    showToast('Pagamento registrado e vencimento atualizado!', 'success');
+    closeModal('modal-pagamento');
+    await Promise.all([carregarAlunos(), carregarPagamentos()]);
+    renderDashboard(); renderAlunos(alunos); renderPagamentos(pagamentos); atualizarBadges();
+  } catch (e) {
+    showToast('Erro: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = '✅ Confirmar Pagamento';
+  }
+}
+
+async function rejeitarPgto(pgtoId, alunoId) {
+  const ok = await confirmar('Rejeitar este pagamento?');
+  if (!ok) return;
+  try {
+    await db.collection(COLECOES.PAGAMENTOS).doc(pgtoId).update({ status:'Vencido' });
+    if (alunoId) await db.collection(COLECOES.ALUNOS).doc(alunoId).update({ statusPgto:'Vencido' });
+    showToast('Pagamento rejeitado.','warning');
+    await Promise.all([carregarAlunos(),carregarPagamentos()]);
+    renderPagamentos(pagamentos); renderDashboard(); atualizarBadges();
+  } catch(e){ showToast('Erro: '+e.message,'error'); }
+}
+
+// ── Comprovante ──────────────────────────────────────────────
+function verComprovante(pgtoId) {
+  const p = pagamentos.find(x=>x.id===pgtoId);
+  document.getElementById('comp-pgto-id').value = pgtoId;
+  document.getElementById('comp-img').innerHTML =
+    `<img src="${p.comprovanteUrl}" style="max-width:100%;border-radius:var(--r);max-height:240px;object-fit:contain"
+       onerror="this.outerHTML='<a href=\\'${p.comprovanteUrl}\\' target=\\'_blank\\' class=\\'btn btn-ghost\\'>📄 Abrir arquivo</a>'"/>`;
+  openModal('modal-comprovante');
+}
+
+async function aprovarPgtoModal() {
+  const id = document.getElementById('comp-pgto-id').value;
+  const p  = pagamentos.find(x=>x.id===id);
+  closeModal('modal-comprovante');
+  abrirRegistrarPagamento(id, p?.alunoId);
+}
+
+async function rejeitarPgtoModal() {
+  const id = document.getElementById('comp-pgto-id').value;
+  const p  = pagamentos.find(x=>x.id===id);
+  closeModal('modal-comprovante');
+  await rejeitarPgto(id, p?.alunoId);
+}
+
+// ── Modal Novo/Editar Aluno ──────────────────────────────────
+function abrirModalAluno() {
+  document.getElementById('form-aluno').reset();
+  document.getElementById('aluno-id').value = '';
+  document.getElementById('modal-aluno-titulo').textContent = 'Novo Aluno';
+  document.getElementById('a-inicio').value = new Date().toISOString().split('T')[0];
+  calcVenc();
+  openModal('modal-aluno');
+}
+
+function editarAluno(id) {
+  const a = alunos.find(x=>x.id===id); if (!a) return;
+  document.getElementById('aluno-id').value = id;
+  document.getElementById('a-nome').value = a.nome||'';
+  document.getElementById('a-nasc').value = a.nascimento||'';
+  document.getElementById('a-tel').value  = a.telefone||'';
+  document.getElementById('a-turma').value= a.turma||'';
+  document.getElementById('a-plano').value= a.plano||'mensal';
+  document.getElementById('a-obs').value  = a.observacoes||'';
+  document.getElementById('a-statusPgto').value = a.statusPgto||'Pendente';
+  if (a.inicio) document.getElementById('a-inicio').value = a.inicio;
+  if (a.vencimento) {
+    const d = a.vencimento.toDate?a.vencimento.toDate():new Date(a.vencimento);
+    document.getElementById('a-venc').value = d.toISOString().split('T')[0];
+  }
+  document.getElementById('modal-aluno-titulo').textContent = 'Editar Aluno';
+  openModal('modal-aluno');
+}
+
+function calcVenc() {
+  const plano  = document.getElementById('a-plano').value;
+  const inicio = document.getElementById('a-inicio').value;
+  if (plano && inicio) {
+    const v = calcularVencimento(plano, inicio);
+    document.getElementById('a-venc').value = v.toISOString().split('T')[0];
+  }
+}
+
+document.getElementById('a-nasc').addEventListener('input', function() {
+  let v=this.value.replace(/\D/g,'');
+  if(v.length>=3) v=v.slice(0,2)+'/'+v.slice(2);
+  if(v.length>=6) v=v.slice(0,5)+'/'+v.slice(5,9);
+  this.value=v;
+});
+
+document.getElementById('form-aluno').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btn-salvar');
+  btn.disabled=true; btn.textContent='⏳ Salvando...';
+  try {
+    const id       = document.getElementById('aluno-id').value;
+    const nome     = document.getElementById('a-nome').value.trim();
+    const nasc     = document.getElementById('a-nasc').value.trim();
+    const tel      = document.getElementById('a-tel').value.trim();
+    const email    = document.getElementById('a-email').value.trim();
+    const turma    = document.getElementById('a-turma').value;
+    const plano    = document.getElementById('a-plano').value;
+    const inicio   = document.getElementById('a-inicio').value;
+    const vencStr  = document.getElementById('a-venc').value;
+    const obs      = document.getElementById('a-obs').value.trim();
+    const statusPgto = document.getElementById('a-statusPgto').value;
+
+    if (!nome||!nasc||!turma||!plano) { showToast('Preencha os campos obrigatórios.','warning'); return; }
+
+    const planoInfo = PLANOS[plano]||{valor:0};
+    const dados = {
+      nome, nomeNorm:nome.toLowerCase(), nascimento:nasc,
+      telefone:tel, email, turma, plano,
+      valor:planoInfo.valor, inicio, statusPgto,
+      observacoes:obs,
+      status:'Ativo',
+      vencimento: vencStr ? firebase.firestore.Timestamp.fromDate(new Date(vencStr+'T00:00:00')) : null,
+      atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    if (id) {
+      await db.collection(COLECOES.ALUNOS).doc(id).update(dados);
+      await registrarHistorico(id,nome,'Edição','Dados atualizados pelo administrador');
+      showToast('Aluno atualizado!','success');
+    } else {
+      dados.criadoEm = firebase.firestore.FieldValue.serverTimestamp();
+      const ref = await db.collection(COLECOES.ALUNOS).add(dados);
+      await db.collection(COLECOES.PAGAMENTOS).add({
+        alunoId:ref.id, alunoNome:nome, plano, valor:planoInfo.valor,
+        vencimento:dados.vencimento, status:statusPgto==='Pago'?'Pago':'Pendente',
+        comprovanteUrl:null, criadoEm:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      await registrarHistorico(ref.id,nome,'Cadastro',`Cadastrado pelo admin — Turma: ${turma}`);
+      showToast('Aluno cadastrado!','success');
+    }
+
+    closeModal('modal-aluno');
+    await Promise.all([carregarAlunos(),carregarPagamentos()]);
+    renderDashboard(); renderAlunos(alunos); atualizarBadges();
+  } catch(e){ showToast('Erro: '+e.message,'error'); }
+  finally { btn.disabled=false; btn.textContent='💾 Salvar'; }
+});
+
+async function excluirAluno(id) {
+  const a = alunos.find(x=>x.id===id);
+  const ok = await confirmar(`Excluir o aluno "${a?.nome}"? Esta ação não pode ser desfeita.`);
+  if (!ok) return;
+  try {
+    await db.collection(COLECOES.ALUNOS).doc(id).delete();
+    const snap = await db.collection(COLECOES.PAGAMENTOS).where('alunoId','==',id).get();
+    snap.docs.forEach(d=>d.ref.delete());
+    showToast('Aluno excluído.','success');
+    await Promise.all([carregarAlunos(),carregarPagamentos()]);
+    renderDashboard(); filtrarAlunos(); atualizarBadges();
+  } catch(e){ showToast('Erro: '+e.message,'error'); }
+}
+
+// ── Financeiro ───────────────────────────────────────────────
+function renderFinanceiro() {
+  const pagos = pagamentos.filter(p=>p.status==='Pago');
+  const pend  = pagamentos.filter(p=>p.status==='Pendente');
+  const venc  = pagamentos.filter(p=>p.status==='Vencido');
+  const prev  = alunos.filter(a=>a.status==='Ativo').reduce((s,a)=>{
+    const info = PLANOS[a.plano]; return s+(info?info.valor/info.dias*30:0);
+  },0);
+  document.getElementById('fin-arrec').textContent = formatMoney(pagos.reduce((s,p)=>s+(p.valor||0),0));
+  document.getElementById('fin-pend').textContent  = formatMoney(pend.reduce((s,p)=>s+(p.valor||0),0));
+  document.getElementById('fin-venc').textContent  = formatMoney(venc.reduce((s,p)=>s+(p.valor||0),0));
+  document.getElementById('fin-prev').textContent  = formatMoney(prev);
+}
+
+// ── Notificações ─────────────────────────────────────────────
+async function carregarNotificacoes() {
+  const el = document.getElementById('lista-notificacoes');
+  el.innerHTML = '<div style="padding:20px;color:var(--c3);text-align:center">Carregando...</div>';
+  try {
+    const snap = await db.collection(COLECOES.NOTIFICACOES).orderBy('criadoEm','desc').limit(40).get();
+    if (snap.empty) { el.innerHTML='<div class="empty"><div class="empty-icon">🔔</div><div class="empty-text">Sem alertas</div></div>'; return; }
+    el.innerHTML = snap.docs.map(d=>{
+      const n=d.data();
+      return `<div class="notif-item ${!n.lida?'unread':''}">
+        <div style="font-size:18px">${n.tipo==='success'?'✅':n.tipo==='error'?'❌':n.tipo==='warning'?'⚠️':'ℹ️'}</div>
+        <div>
+          <div class="notif-txt"><strong>${sanitize(n.titulo)}</strong><br>${sanitize(n.mensagem)}</div>
+          <div class="notif-time">${n.criadoEm?formatDate(n.criadoEm):'—'}</div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e){ el.innerHTML='<div class="empty"><div class="empty-text">Erro ao carregar.</div></div>'; }
+}
+
+async function marcarTodasLidas() {
+  try {
+    const snap = await db.collection(COLECOES.NOTIFICACOES).where('lida','==',false).get();
+    const b = db.batch();
+    snap.docs.forEach(d=>b.update(d.ref,{lida:true}));
+    await b.commit();
+    showToast('Alertas marcados como lidos.','success');
+    carregarNotificacoes(); atualizarBadges();
+  } catch(e){}
+}
+
+async function atualizarBadges() {
+  try {
+    const sn = await db.collection(COLECOES.NOTIFICACOES).where('lida','==',false).get();
+    const bn = document.getElementById('badge-notif');
+    sn.size>0?(bn.textContent=sn.size,bn.classList.remove('hidden')):bn.classList.add('hidden');
+    const pend = pagamentos.filter(p=>p.status==='Pendente'||p.status==='Aguardando').length;
+    const bp   = document.getElementById('badge-pgto');
+    pend>0?(bp.textContent=pend,bp.classList.remove('hidden')):bp.classList.add('hidden');
+  } catch(e){}
+}
+
+// ── Histórico ────────────────────────────────────────────────
+async function registrarHistorico(alunoId,nomeAluno,tipo,descricao,valor) {
+  try {
+    await db.collection(COLECOES.HISTORICO).add({
+      alunoId,nomeAluno,tipo,descricao,valor:valor||null,
+      data:firebase.firestore.FieldValue.serverTimestamp()
+    });
+  } catch(e){}
+}
+
+// ── Excel ────────────────────────────────────────────────────
+function xlsxDownload(sheets, filename) {
+  const wb = XLSX.utils.book_new();
+  sheets.forEach(({nome,dados})=>{
+    const ws = XLSX.utils.json_to_sheet(dados);
+    const cols = Object.keys(dados[0]||{});
+    ws['!cols'] = cols.map(k=>({wch:Math.max(k.length,16)}));
+    XLSX.utils.book_append_sheet(wb,ws,nome);
+  });
+  XLSX.writeFile(wb,filename);
+}
+
+function exportarAlunosExcel() {
+  if (!alunos.length){showToast('Sem dados.','warning');return;}
+  xlsxDownload([{nome:'Alunos',dados:alunos.map(a=>({
+    'Nome':a.nome||'','Nascimento':a.nascimento||'',
+    'Telefone':a.telefone||'','Email':a.email||'',
+    'Turma':a.turma||'','Plano':PLANOS[a.plano]?.label||a.plano||'',
+    'Valor':a.valor||0,'Início':a.inicio||'',
+    'Vencimento':a.vencimento?formatDate(a.vencimento):'',
+    'Status Pgto':a.statusPgto||''
+  }))}],`toque_mestre_alunos_${new Date().toISOString().split('T')[0]}.xlsx`);
+  showToast('Excel exportado!','success');
+}
+
+function exportarPagamentosExcel() {
+  if (!pagamentos.length){showToast('Sem dados.','warning');return;}
+  xlsxDownload([{nome:'Pagamentos',dados:pagamentos.map(p=>{
+    const a=alunos.find(x=>x.id===p.alunoId)||{};
+    return {'Aluno':a.nome||p.alunoNome||'','Plano':PLANOS[p.plano]?.label||'',
+      'Valor':p.valor||0,'Vencimento':p.vencimento?formatDate(p.vencimento):'',
+      'Status':p.status||''};
+  })}],`toque_mestre_pagamentos_${new Date().toISOString().split('T')[0]}.xlsx`);
+  showToast('Excel exportado!','success');
+}
+
+function exportarInadimplentesExcel() {
+  const lista = alunos.filter(a=>{const d=diasParaVencer(a.vencimento);return d!==null&&d<0;});
+  if(!lista.length){showToast('Nenhum inadimplente.','info');return;}
+  xlsxDownload([{nome:'Inadimplentes',dados:lista.map(a=>({
+    'Nome':a.nome||'','Telefone':a.telefone||'','Turma':a.turma||'',
+    'Vencimento':a.vencimento?formatDate(a.vencimento):'',
+    'Dias Atraso':Math.abs(diasParaVencer(a.vencimento)||0),'Valor':a.valor||0
+  }))}],`toque_mestre_inadimplentes_${new Date().toISOString().split('T')[0]}.xlsx`);
+  showToast('Excel exportado!','success');
+}
+
+function exportarFinanceiroExcel() {
+  const pagos=pagamentos.filter(p=>p.status==='Pago');
+  const pend =pagamentos.filter(p=>p.status==='Pendente');
+  const venc =pagamentos.filter(p=>p.status==='Vencido');
+  const resumo=[
+    {'Métrica':'Total Arrecadado','Valor (R$)':pagos.reduce((s,p)=>s+(p.valor||0),0).toFixed(2)},
+    {'Métrica':'Total Pendente',  'Valor (R$)':pend.reduce((s,p)=>s+(p.valor||0),0).toFixed(2)},
+    {'Métrica':'Total Vencido',   'Valor (R$)':venc.reduce((s,p)=>s+(p.valor||0),0).toFixed(2)},
+    {'Métrica':'Total de Alunos', 'Valor (R$)':alunos.length},
+  ];
+  xlsxDownload([{nome:'Financeiro',dados:resumo}],
+    `toque_mestre_financeiro_${new Date().toISOString().split('T')[0]}.xlsx`);
+  showToast('Excel exportado!','success');
+}
+</script>
+</body>
+</html>
